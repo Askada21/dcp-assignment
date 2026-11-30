@@ -353,6 +353,294 @@ def show_dashboard():
     # Display the dashboard chart
     create_dashboard_chart(page_content)
 
+# Available SQL queries
+SQL_QUERIES = {
+
+    "Total study hours by subject": """
+        select subject as "Subject",
+               round(sum(study_hours), 2) as "Total Hours"
+        from study_tracker
+        where study_status = 'Yes'
+        group by subject
+        order by sum(study_hours) desc
+    """,
+
+    "Average productivity by location": """
+        select study_location as "Location",
+               round(avg(productivity), 2) as "Average Productivity",
+               count(*) as "Sessions"
+        from study_tracker
+        where study_status = 'Yes'
+        group by study_location
+        order by avg(productivity) desc
+    """,
+
+    "Number of study sessions by subject": """
+        select subject as "Subject",
+               count(*) as "Study Sessions"
+        from study_tracker
+        where study_status = 'Yes'
+        group by subject
+        order by count(*) desc
+    """,
+
+    "Study sessions longer than 2 hours": """
+        select date as "Date",
+               subject as "Subject",
+               study_hours as "Study Hours",
+               productivity as "Productivity"
+        from study_tracker
+        where study_status = 'Yes'
+        and study_hours > 2
+        order by study_hours desc
+    """,
+
+    "Average daily sleep": """
+        select round(avg(daily_sleep), 2) as "Average Sleep Hours"
+        from (
+            select date,
+                   avg(sleep_hours) as daily_sleep
+            from study_tracker
+            group by date
+        )
+    """,
+
+    "Study days vs non-study days": """
+        select study_status as "Study Status",
+               count(distinct date) as "Number of Days"
+        from study_tracker
+        group by study_status
+        order by study_status desc
+    """
+}
+
+# Execute the selected SQL query
+def execute_sql_query(query_name):
+
+    query = SQL_QUERIES[query_name]
+
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    try:
+        cursor.execute(query)
+
+        # Retrieve column names
+        columns = [
+            description[0]
+            for description in cursor.description
+        ]
+
+        # Retrieve query results
+        records = cursor.fetchall()
+
+        return columns, records
+
+    finally:
+        connection.close()
+
+# Display the SQL Queries page
+def show_sql_queries():
+
+    # Page subtitle
+    subtitle = tk.Label(
+        page_content,
+        text="Explore your study habits using database queries",
+        font=("Arial", 13),
+        bg="#F5F7FB",
+        fg="#64748B"
+    )
+
+    subtitle.pack(anchor="w", pady=(0, 15))
+
+    # Create query selection container
+    query_frame = tk.Frame(
+        page_content,
+        bg="white",
+        padx=20,
+        pady=20
+    )
+
+    query_frame.pack(fill="x", pady=(0, 15))
+
+    # Query selection label
+    tk.Label(
+        query_frame,
+        text="Select a query",
+        font=("Arial", 12, "bold"),
+        bg="white",
+        fg="#17263D"
+    ).pack(anchor="w")
+
+    # Store selected query
+    query_var = tk.StringVar(
+        value=list(SQL_QUERIES.keys())[0]
+    )
+
+    # Query dropdown menu
+    query_dropdown = ttk.Combobox(
+        query_frame,
+        textvariable=query_var,
+        values=list(SQL_QUERIES.keys()),
+        state="readonly"
+    )
+
+    query_dropdown.pack(
+        fill="x",
+        pady=(10, 15)
+    )
+
+    # Results title
+    results_title = tk.Label(
+        page_content,
+        text="Query Results",
+        font=("Arial", 16, "bold"),
+        bg="#F5F7FB",
+        fg="#17263D"
+    )
+
+    results_title.pack(anchor="w", pady=(0, 10))
+
+    # Result counter
+    result_count = tk.Label(
+        page_content,
+        text="Select a query and click Run Query",
+        font=("Arial", 12),
+        bg="#F5F7FB",
+        fg="#64748B"
+    )
+
+    result_count.pack(anchor="w", pady=(0, 10))
+
+    # Create results table container
+    table_frame = tk.Frame(
+        page_content,
+        bg="white"
+    )
+
+    table_frame.pack(fill="both", expand=True)
+
+    # Create empty table
+    tree = ttk.Treeview(
+        table_frame,
+        show="headings"
+    )
+
+    # Run selected query
+    def run_query():
+
+        query_name = query_var.get()
+
+        try:
+            columns, records = execute_sql_query(
+                query_name
+            )
+
+        except (sqlite3.Error, FileNotFoundError) as error:
+
+            messagebox.showerror(
+                "Database Error",
+                str(error)
+            )
+
+            return
+
+        # Remove previous results
+        for item in tree.get_children():
+            tree.delete(item)
+
+        # Configure new columns
+        tree["columns"] = columns
+
+        # Create column headings
+        for column in columns:
+
+            tree.heading(
+                column,
+                text=column
+            )
+
+            tree.column(
+                column,
+                width=180,
+                anchor="center"
+            )
+
+        # Insert query results
+        for record in records:
+
+            values = [
+                "-" if value is None else value
+                for value in record
+            ]
+
+            tree.insert(
+                "",
+                "end",
+                values=values
+            )
+
+        # Update results title
+        results_title.config(
+            text=query_name
+        )
+
+        # Update result counter
+        result_count.config(
+            text=f"{len(records)} results returned"
+        )
+
+    # Run Query button
+    run_button = ttk.Button(
+        query_frame,
+        text="Run Query",
+        command=run_query
+    )
+
+    run_button.pack(anchor="w")
+
+    # Create vertical scrollbar
+    vertical_scrollbar = ttk.Scrollbar(
+        table_frame,
+        orient="vertical",
+        command=tree.yview
+    )
+
+    # Create horizontal scrollbar
+    horizontal_scrollbar = ttk.Scrollbar(
+        table_frame,
+        orient="horizontal",
+        command=tree.xview
+    )
+
+    # Connect scrollbars
+    tree.configure(
+        yscrollcommand=vertical_scrollbar.set,
+        xscrollcommand=horizontal_scrollbar.set
+    )
+
+    # Position table and scrollbars
+    tree.grid(
+        row=0,
+        column=0,
+        sticky="nsew"
+    )
+
+    vertical_scrollbar.grid(
+        row=0,
+        column=1,
+        sticky="ns"
+    )
+
+    horizontal_scrollbar.grid(
+        row=1,
+        column=0,
+        sticky="ew"
+    )
+
+    # Allow table to resize
+    table_frame.grid_rowconfigure(0, weight=1)
+    table_frame.grid_columnconfigure(0, weight=1)
 
 # Change the current page
 def show_page(page_name):
@@ -788,12 +1076,15 @@ def show_study_records():
 
 # Change the current page
 def show_page(page_name):
+
     page_title.config(text=page_name)
 
     # Update selected navigation button
     for name, button in nav_buttons.items():
+
         if name == page_name:
             button.config(bg="#34557D")
+
         else:
             button.config(bg="#17263D")
 
@@ -807,6 +1098,9 @@ def show_page(page_name):
 
     elif page_name == "Study Records":
         show_study_records()
+
+    elif page_name == "SQL Queries":
+        show_sql_queries()
 
 # Display Dashboard by default
 show_page("Dashboard")
