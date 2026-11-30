@@ -1637,6 +1637,317 @@ def show_page(page_name):
     elif page_name == "Analytics":
         show_analytics()
 
+# Display the Add Record page
+def show_add_record():
+
+    # Page subtitle
+    subtitle = tk.Label(
+        page_content,
+        text="Record today's study activity",
+        font=("Arial", 13),
+        bg="#F5F7FB",
+        fg="#64748B"
+    )
+
+    subtitle.pack(anchor="w", pady=(0, 15))
+
+    # Retrieve existing subjects and locations
+    try:
+        records = get_study_records()
+
+    except (sqlite3.Error, FileNotFoundError) as error:
+        messagebox.showerror("Database Error", str(error))
+        return
+
+    subjects = sorted({
+        record[2] for record in records
+        if record[2]
+    })
+
+    locations = sorted({
+        record[4] for record in records
+        if record[4]
+    })
+
+    # Form variables
+    date_var = tk.StringVar(
+        value=datetime.now().strftime("%d-%m-%Y")
+    )
+
+    status_var = tk.StringVar(value="Yes")
+    subject_var = tk.StringVar()
+    hours_var = tk.StringVar()
+    productivity_var = tk.StringVar()
+    location_var = tk.StringVar()
+    sleep_var = tk.StringVar()
+
+    # Create form container
+    form_frame = tk.Frame(
+        page_content,
+        bg="white",
+        padx=25,
+        pady=20
+    )
+
+    form_frame.pack(fill="both", expand=True)
+
+    form_frame.grid_columnconfigure(1, weight=1)
+
+    # Function to create field labels
+    def create_label(text, row):
+
+        tk.Label(
+            form_frame,
+            text=text,
+            font=("Arial", 12),
+            bg="white",
+            fg="#17263D"
+        ).grid(
+            row=row,
+            column=0,
+            sticky="w",
+            padx=(0, 20),
+            pady=10
+        )
+
+    # Date
+    create_label("Date", 0)
+
+    date_entry = ttk.Entry(
+        form_frame,
+        textvariable=date_var,
+        state="readonly"
+    )
+
+    date_entry.grid(
+        row=0,
+        column=1,
+        sticky="ew",
+        pady=10
+    )
+
+    # Study status
+    create_label("Did you study today?", 1)
+
+    status_frame = tk.Frame(
+        form_frame,
+        bg="white"
+    )
+
+    status_frame.grid(
+        row=1,
+        column=1,
+        sticky="w"
+    )
+
+    ttk.Radiobutton(
+        status_frame,
+        text="Yes",
+        variable=status_var,
+        value="Yes"
+    ).pack(side="left", padx=(0, 20))
+
+    ttk.Radiobutton(
+        status_frame,
+        text="No",
+        variable=status_var,
+        value="No"
+    ).pack(side="left")
+
+    # Subject
+    create_label("Subject", 2)
+
+    subject_dropdown = ttk.Combobox(
+        form_frame,
+        textvariable=subject_var,
+        values=subjects,
+        state="readonly"
+    )
+
+    subject_dropdown.grid(
+        row=2,
+        column=1,
+        sticky="ew",
+        pady=10
+    )
+
+    # Study hours
+    create_label("Study Hours", 3)
+
+    hours_entry = ttk.Entry(
+        form_frame,
+        textvariable=hours_var
+    )
+
+    hours_entry.grid(
+        row=3,
+        column=1,
+        sticky="ew",
+        pady=10
+    )
+
+    # Productivity
+    create_label("Productivity (1-5)", 4)
+
+    productivity_dropdown = ttk.Combobox(
+        form_frame,
+        textvariable=productivity_var,
+        values=[1, 2, 3, 4, 5],
+        state="readonly"
+    )
+
+    productivity_dropdown.grid(
+        row=4,
+        column=1,
+        sticky="ew",
+        pady=10
+    )
+
+    # Study location
+    create_label("Study Location", 5)
+
+    location_dropdown = ttk.Combobox(
+        form_frame,
+        textvariable=location_var,
+        values=locations,
+        state="readonly"
+    )
+
+    location_dropdown.grid(
+        row=5,
+        column=1,
+        sticky="ew",
+        pady=10
+    )
+
+    # Sleep hours
+    create_label("Sleep Hours", 6)
+
+    sleep_entry = ttk.Entry(
+        form_frame,
+        textvariable=sleep_var
+    )
+
+    sleep_entry.grid(
+        row=6,
+        column=1,
+        sticky="ew",
+        pady=10
+    )
+
+    # Enable or disable study-related fields
+    def update_form(*args):
+
+        if status_var.get() == "No":
+
+            subject_var.set("")
+            hours_var.set("0")
+            productivity_var.set("")
+            location_var.set("")
+
+            subject_dropdown.config(state="disabled")
+            hours_entry.config(state="disabled")
+            productivity_dropdown.config(state="disabled")
+            location_dropdown.config(state="disabled")
+
+        else:
+
+            subject_dropdown.config(state="readonly")
+            hours_entry.config(state="normal")
+            productivity_dropdown.config(state="readonly")
+            location_dropdown.config(state="readonly")
+
+            if hours_var.get() == "0":
+                hours_var.set("")
+
+    # Detect changes in study status
+    status_var.trace_add("write", update_form)
+
+    # Clear all form fields
+    def clear_form():
+
+        status_var.set("Yes")
+        subject_var.set("")
+        hours_var.set("")
+        productivity_var.set("")
+        location_var.set("")
+        sleep_var.set("")
+
+        date_var.set(
+            datetime.now().strftime("%d-%m-%Y")
+        )
+
+    # Temporary save function
+    def save_record():
+
+        messagebox.showinfo(
+            "Add Record",
+            "The form is ready. "
+            "Validation and database saving "
+            "will be implemented in the next steps."
+        )
+
+    # Button container
+    button_frame = tk.Frame(
+        form_frame,
+        bg="white"
+    )
+
+    button_frame.grid(
+        row=7,
+        column=1,
+        sticky="w",
+        pady=(20, 0)
+    )
+
+    # Save Record button
+    ttk.Button(
+        button_frame,
+        text="Save Record",
+        command=save_record
+    ).pack(side="left", padx=(0, 15))
+
+    # Clear Form button
+    ttk.Button(
+        button_frame,
+        text="Clear Form",
+        command=clear_form
+    ).pack(side="left")
+
+# Change the current page
+def show_page(page_name):
+
+    page_title.config(text=page_name)
+
+    # Update selected navigation button
+    for name, button in nav_buttons.items():
+
+        if name == page_name:
+            button.config(bg="#34557D")
+
+        else:
+            button.config(bg="#17263D")
+
+    # Remove previous page content
+    for widget in page_content.winfo_children():
+        widget.destroy()
+
+    # Display the selected page
+    if page_name == "Dashboard":
+        show_dashboard()
+
+    elif page_name == "Study Records":
+        show_study_records()
+
+    elif page_name == "SQL Queries":
+        show_sql_queries()
+
+    elif page_name == "Analytics":
+        show_analytics()
+
+    elif page_name == "Add Record":
+        show_add_record()
+
 # Display Dashboard by default
 show_page("Dashboard")
 
