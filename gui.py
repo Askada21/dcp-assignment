@@ -1,5 +1,17 @@
 import tkinter as tk
-from tkinter import ttk
+from tkinter import ttk, messagebox
+import sqlite3
+from pathlib import Path
+
+# Database file location
+DB_PATH = Path(__file__).resolve().parent / "study_tracker.db"
+
+# Connect to SQLite database
+def get_connection():
+    if not DB_PATH.is_file():
+        raise FileNotFoundError("Study tracker database not found.")
+
+    return sqlite3.connect(DB_PATH)
 
 # Create the main application window
 root = tk.Tk()
@@ -53,6 +65,19 @@ page_title = tk.Label(
 )
 
 page_title.pack(anchor="w", padx=30, pady=30)
+
+# Container for individual page content
+page_content = tk.Frame(
+    main_content,
+    bg="#F5F7FB"
+)
+
+page_content.pack(
+    fill="both",
+    expand=True,
+    padx=30,
+    pady=(0, 30)
+)
 
 # Store navigation buttons
 nav_buttons = {}
@@ -134,8 +159,177 @@ footer = tk.Label(
 
 footer.pack(side="bottom", pady=20)
 
-# Display the default page
-show_page("Dashboard")
+# Retrieve dashboard statistics from SQLite
+def get_dashboard_statistics():
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    try:
+        cursor.execute("""
+            select
+                count(*),
+                sum(study_hours),
+                count(case when study_status = 'Yes' then 1 end),
+                avg(productivity),
+                count(distinct case
+                    when study_status = 'Yes' then date
+                end)
+            from study_tracker
+        """)
+
+        statistics = cursor.fetchone()
+
+        # Calculate average sleep per unique date
+        cursor.execute("""
+            select avg(daily_sleep)
+            from (
+                select date, avg(sleep_hours) as daily_sleep
+                from study_tracker
+                group by date
+            )
+        """)
+
+        average_sleep = cursor.fetchone()[0]
+
+        return {
+            "total_records": statistics[0],
+            "total_hours": statistics[1] or 0,
+            "study_sessions": statistics[2],
+            "average_productivity": statistics[3] or 0,
+            "study_days": statistics[4],
+            "average_sleep": average_sleep or 0
+        }
+
+    finally:
+        connection.close()
+
+# Create a dashboard statistics card
+def create_kpi_card(parent, title, value, row, column):
+    card = tk.Frame(
+        parent,
+        bg="white",
+        padx=20,
+        pady=20
+    )
+
+    card.grid(
+        row=row,
+        column=column,
+        padx=8,
+        pady=8,
+        sticky="nsew"
+    )
+
+    title_label = tk.Label(
+        card,
+        text=title,
+        font=("Arial", 12),
+        bg="white",
+        fg="#64748B"
+    )
+
+    title_label.pack(anchor="w")
+
+    value_label = tk.Label(
+        card,
+        text=value,
+        font=("Arial", 28, "bold"),
+        bg="white",
+        fg="#17263D"
+    )
+
+    value_label.pack(anchor="w", pady=(10, 0))
+
+# Display dashboard content
+def show_dashboard():
+    try:
+        stats = get_dashboard_statistics()
+
+    except (sqlite3.Error, FileNotFoundError) as error:
+        messagebox.showerror("Database Error", str(error))
+        return
+
+    subtitle = tk.Label(
+        page_content,
+        text="Overview of your study activity",
+        font=("Arial", 13),
+        bg="#F5F7FB",
+        fg="#64748B"
+    )
+
+    subtitle.pack(anchor="w", pady=(0, 15))
+
+    cards_frame = tk.Frame(
+        page_content,
+        bg="#F5F7FB"
+    )
+
+    cards_frame.pack(fill="x")
+
+    # Configure three equally sized columns
+    for column in range(3):
+        cards_frame.grid_columnconfigure(column, weight=1)
+
+    create_kpi_card(
+        cards_frame,
+        "Total Study Hours",
+        f"{stats['total_hours']:.2f} h",
+        0, 0
+    )
+
+    create_kpi_card(
+        cards_frame,
+        "Study Sessions",
+        stats["study_sessions"],
+        0, 1
+    )
+
+    create_kpi_card(
+        cards_frame,
+        "Average Productivity",
+        f"{stats['average_productivity']:.2f}/5",
+        0, 2
+    )
+
+    create_kpi_card(
+        cards_frame,
+        "Total Records",
+        stats["total_records"],
+        1, 0
+    )
+
+    create_kpi_card(
+        cards_frame,
+        "Study Days",
+        stats["study_days"],
+        1, 1
+    )
+
+    create_kpi_card(
+        cards_frame,
+        "Average Daily Sleep",
+        f"{stats['average_sleep']:.2f} h",
+        1, 2
+    )
+
+# Change the current page
+def show_page(page_name):
+    page_title.config(text=page_name)
+
+    # Update selected navigation button
+    for name, button in nav_buttons.items():
+        if name == page_name:
+            button.config(bg="#34557D")
+        else:
+            button.config(bg="#17263D")
+
+    # Remove previous page content
+    for widget in page_content.winfo_children():
+        widget.destroy()
+
+    # Display the selected page
+    if page_name == "Dashboard":
+        show_dashboard()
 
 # Start the application
 root.mainloop()
