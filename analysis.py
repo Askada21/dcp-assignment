@@ -223,3 +223,47 @@ def plot_study_duration_distribution(durations):
     plt.show()
 durations = study_duration_distribution(study_df)
 plot_study_duration_distribution(durations)
+
+# Question 5: Is there a relationship between sleep and productivity?
+def sleep_vs_productivity(data):
+    # Select relevant columns and remove missing values
+    sleep_productivity = data[
+        ["sleep_hours", "productivity"]
+    ].dropna()
+
+    # Calculate correlation between sleep and productivity
+    correlation = sleep_productivity["sleep_hours"].corr(
+        sleep_productivity["productivity"]
+    )
+
+    print("\nSleep and productivity analysis:")
+    print(f"Number of days analysed: {len(sleep_productivity)}")
+    print(f"Correlation coefficient: {correlation:.3f}")
+
+    return sleep_productivity
+
+# Create a scatter plot showing sleep and productivity
+def plot_sleep_vs_productivity(sleep_productivity):
+    plt.figure(figsize=(10, 6))
+
+    plt.scatter(
+        sleep_productivity["sleep_hours"],
+        sleep_productivity["productivity"],
+        color="steelblue",
+        alpha=0.7,
+        edgecolors="black"
+    )
+
+    plt.title("Relationship Between Sleep and Productivity")
+    plt.xlabel("Sleep Hours")
+    plt.ylabel("Average Daily Productivity")
+
+    plt.ylim(0, 5.5)
+    plt.grid(True, alpha=0.3)
+    plt.tight_layout()
+
+    # Save the chart
+    plt.savefig("charts/sleep_vs_productivity.png", dpi=300)
+    plt.show()
+sleep_productivity = sleep_vs_productivity(daily_df)
+plot_sleep_vs_productivity(sleep_productivity)
