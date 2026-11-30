@@ -54,5 +54,88 @@ page_title = tk.Label(
 
 page_title.pack(anchor="w", padx=30, pady=30)
 
+# Store navigation buttons
+nav_buttons = {}
+
+# Change the current page
+def show_page(page_name):
+    page_title.config(text=page_name)
+
+    # Update the selected button colour
+    for name, button in nav_buttons.items():
+        if name == page_name:
+            button.config(bg="#34557D")
+        else:
+            button.config(bg="#17263D")
+
+
+# Create sidebar navigation buttons
+def create_nav_button(text):
+    button = tk.Label(
+        sidebar,
+        text=text,
+        font=("Arial", 13),
+        bg="#17263D",
+        fg="white",
+        cursor="hand2",
+        anchor="w",
+        padx=20,
+        pady=12
+    )
+
+    button.pack(fill="x", padx=10, pady=4)
+
+    # Store the button
+    nav_buttons[text] = button
+
+    # Handle mouse clicks
+    button.bind(
+        "<Button-1>",
+        lambda event: show_page(text)
+    )
+
+    # Change colour when the mouse enters
+    button.bind(
+        "<Enter>",
+        lambda event: button.config(bg="#34557D")
+    )
+
+    # Restore colour when the mouse leaves
+    def on_leave(event):
+        if page_title.cget("text") == text:
+            button.config(bg="#34557D")
+        else:
+            button.config(bg="#17263D")
+
+    button.bind("<Leave>", on_leave)
+
+
+# Navigation pages
+pages = [
+    "Dashboard",
+    "Study Records",
+    "SQL Queries",
+    "Analytics",
+    "Add Record"
+]
+
+# Generate navigation buttons
+for page in pages:
+    create_nav_button(page)
+
+# Sidebar footer
+footer = tk.Label(
+    sidebar,
+    text="Personal Study Tracker\nPython & SQLite",
+    font=("Arial", 10),
+    bg="#17263D",
+    fg="#A9BBD2"
+)
+
+footer.pack(side="bottom", pady=20)
+
+# Display the default page
+show_page("Dashboard")
+
 # Start the application
 root.mainloop()
