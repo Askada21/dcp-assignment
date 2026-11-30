@@ -2,10 +2,11 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 import sqlite3
 from pathlib import Path
+from matplotlib.figure import Figure
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
 # Database file location
 DB_PATH = Path(__file__).resolve().parent / "study_tracker.db"
-
 
 # Connect to SQLite database
 def get_connection():
@@ -167,6 +168,115 @@ def create_kpi_card(parent, title, value, row, column):
 
     value_label.pack(anchor="w", pady=(10, 0))
 
+# Retrieve total study hours by subject
+def get_subject_hours():
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    try:
+        cursor.execute("""
+            select subject, sum(study_hours) as total_hours
+            from study_tracker
+            where study_status = 'Yes'
+            group by subject
+            order by total_hours desc
+        """)
+
+        return cursor.fetchall()
+
+    finally:
+        connection.close()
+
+# Create a chart inside the dashboard
+def create_dashboard_chart(parent):
+
+    try:
+        results = get_subject_hours()
+
+    except (sqlite3.Error, FileNotFoundError) as error:
+        messagebox.showerror("Database Error", str(error))
+        return
+
+    if not results:
+        tk.Label(
+            parent,
+            text="No study data available.",
+            bg="#F5F7FB"
+        ).pack()
+        return
+
+    # Separate subjects and study hours
+    subjects = [row[0] for row in results]
+    hours = [row[1] for row in results]
+
+    # Create chart container
+    chart_frame = tk.Frame(parent, bg="white")
+
+    chart_frame.pack(
+        fill="both",
+        expand=True,
+        padx=8,
+        pady=(15, 0)
+    )
+
+    # Create Matplotlib figure
+    figure = Figure(
+        figsize=(8, 3.2),
+        dpi=100,
+        facecolor="white"
+    )
+
+    ax = figure.add_subplot(111)
+
+    # Create horizontal bar chart
+    bars = ax.barh(
+        subjects,
+        hours,
+        color="#527FB5"
+    )
+
+    ax.set_title(
+        "Total Study Hours by Subject",
+        fontsize=13,
+        fontweight="bold"
+    )
+
+    ax.set_xlabel("Study Hours")
+
+    # Display the highest value at the top
+    ax.invert_yaxis()
+
+    # Display values next to the bars
+    ax.bar_label(
+        bars,
+        fmt="%.2f",
+        padding=5,
+        fontsize=9
+    )
+
+    ax.set_xlim(0, max(hours) * 1.2 if max(hours) > 0 else 1)
+
+    ax.grid(axis="x", alpha=0.2)
+    ax.set_axisbelow(True)
+
+    # Remove unnecessary borders
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+
+    figure.tight_layout()
+
+    # Embed the chart inside Tkinter
+    canvas = FigureCanvasTkAgg(
+        figure,
+        master=chart_frame
+    )
+
+    canvas.draw()
+
+    canvas.get_tk_widget().pack(
+        fill="both",
+        expand=True
+    )
 
 # Display dashboard content
 def show_dashboard():
@@ -239,6 +349,8 @@ def show_dashboard():
         f"{stats['average_sleep']:.2f} h",
         1, 2
     )
+    # Display the dashboard chart
+    create_dashboard_chart(page_content)
 
 
 # Change the current page
