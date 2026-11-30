@@ -438,6 +438,179 @@ footer = tk.Label(
 
 footer.pack(side="bottom", pady=20)
 
+# Retrieve all study records from SQLite
+def get_study_records():
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    try:
+        cursor.execute("""
+            select date,
+                   study_hours,
+                   subject,
+                   productivity,
+                   study_location,
+                   study_status,
+                   sleep_hours
+            from study_tracker
+            order by substr(date, 7, 4),
+                     substr(date, 4, 2),
+                     substr(date, 1, 2)
+        """)
+
+        return cursor.fetchall()
+
+    finally:
+        connection.close()
+
+# Display the Study Records page
+def show_study_records():
+
+    try:
+        records = get_study_records()
+
+    except (sqlite3.Error, FileNotFoundError) as error:
+        messagebox.showerror("Database Error", str(error))
+        return
+
+    # Page subtitle
+    subtitle = tk.Label(
+        page_content,
+        text="Explore your recorded study activity",
+        font=("Arial", 13),
+        bg="#F5F7FB",
+        fg="#64748B"
+    )
+
+    subtitle.pack(anchor="w", pady=(0, 15))
+
+    # Display the number of records
+    record_count = tk.Label(
+        page_content,
+        text=f"Total records: {len(records)}",
+        font=("Arial", 12),
+        bg="#F5F7FB",
+        fg="#64748B"
+    )
+
+    record_count.pack(anchor="w", pady=(0, 10))
+
+    # Create table container
+    table_frame = tk.Frame(
+        page_content,
+        bg="white"
+    )
+
+    table_frame.pack(fill="both", expand=True)
+
+    # Define table columns
+    columns = (
+        "date",
+        "study_hours",
+        "subject",
+        "productivity",
+        "study_location",
+        "study_status",
+        "sleep_hours"
+    )
+
+    # Create the table
+    tree = ttk.Treeview(
+        table_frame,
+        columns=columns,
+        show="headings"
+    )
+
+    # Configure column headings
+    tree.heading("date", text="Date")
+    tree.heading("study_hours", text="Study Hours")
+    tree.heading("subject", text="Subject")
+    tree.heading("productivity", text="Productivity")
+    tree.heading("study_location", text="Location")
+    tree.heading("study_status", text="Status")
+    tree.heading("sleep_hours", text="Sleep Hours")
+
+    # Configure column widths
+    tree.column("date", width=100, anchor="center")
+    tree.column("study_hours", width=90, anchor="center")
+    tree.column("subject", width=220, anchor="w")
+    tree.column("productivity", width=100, anchor="center")
+    tree.column("study_location", width=100, anchor="center")
+    tree.column("study_status", width=70, anchor="center")
+    tree.column("sleep_hours", width=90, anchor="center")
+
+    # Insert records into the table
+    for record in records:
+
+        # Replace missing values with a dash
+        values = [
+            "-" if value is None else value
+            for value in record
+        ]
+
+        tree.insert("", "end", values=values)
+
+    # Create vertical scrollbar
+    vertical_scrollbar = ttk.Scrollbar(
+        table_frame,
+        orient="vertical",
+        command=tree.yview
+    )
+
+    # Create horizontal scrollbar
+    horizontal_scrollbar = ttk.Scrollbar(
+        table_frame,
+        orient="horizontal",
+        command=tree.xview
+    )
+
+    # Connect scrollbars to the table
+    tree.configure(
+        yscrollcommand=vertical_scrollbar.set,
+        xscrollcommand=horizontal_scrollbar.set
+    )
+
+    # Position the table and scrollbars
+    tree.grid(row=0, column=0, sticky="nsew")
+
+    vertical_scrollbar.grid(
+        row=0,
+        column=1,
+        sticky="ns"
+    )
+
+    horizontal_scrollbar.grid(
+        row=1,
+        column=0,
+        sticky="ew"
+    )
+
+    # Allow the table to resize
+    table_frame.grid_rowconfigure(0, weight=1)
+    table_frame.grid_columnconfigure(0, weight=1)
+
+# Change the current page
+def show_page(page_name):
+    page_title.config(text=page_name)
+
+    # Update selected navigation button
+    for name, button in nav_buttons.items():
+        if name == page_name:
+            button.config(bg="#34557D")
+        else:
+            button.config(bg="#17263D")
+
+    # Remove previous page content
+    for widget in page_content.winfo_children():
+        widget.destroy()
+
+    # Display the selected page
+    if page_name == "Dashboard":
+        show_dashboard()
+
+    elif page_name == "Study Records":
+        show_study_records()
+
 # Display Dashboard by default
 show_page("Dashboard")
 
