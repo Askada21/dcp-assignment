@@ -355,3 +355,53 @@ def plot_weekly_study_patterns(weekly_hours):
     plt.show()
 weekly_hours = weekly_study_patterns(daily_df)
 plot_weekly_study_patterns(weekly_hours)
+
+# Question 8: How many hours do I sleep on average?
+def daily_sleep_analysis(data):
+    # Select sleep hours and exclude missing values
+    sleep_hours = data["sleep_hours"].dropna()
+
+    print("\nDaily sleep statistics:")
+    print(sleep_hours.describe().round(2))
+
+    print(f"\nNumber of nights recorded: {len(sleep_hours)}")
+    print(f"Average sleep duration: {sleep_hours.mean():.2f} hours")
+    print(f"Median sleep duration: {sleep_hours.median():.2f} hours")
+    print(f"Minimum sleep duration: {sleep_hours.min():.2f} hours")
+    print(f"Maximum sleep duration: {sleep_hours.max():.2f} hours")
+    print(f"Standard deviation: {sleep_hours.std():.2f} hours")
+
+    return sleep_hours
+
+# Create a histogram showing sleep duration distribution
+def plot_daily_sleep_analysis(sleep_hours):
+    plt.figure(figsize=(10, 6))
+
+    plt.hist(
+        sleep_hours,
+        bins=10,
+        color="cornflowerblue",
+        edgecolor="black"
+    )
+
+    # Add a vertical line showing average sleep duration
+    plt.axvline(
+        sleep_hours.mean(),
+        color="red",
+        linestyle="--",
+        label=f"Average: {sleep_hours.mean():.2f} hours"
+    )
+
+    plt.title("Distribution of Daily Sleep Hours")
+    plt.xlabel("Sleep Hours")
+    plt.ylabel("Number of Nights")
+
+    plt.legend()
+    plt.grid(axis="y", alpha=0.3)
+    plt.tight_layout()
+
+    # Save the chart
+    plt.savefig("charts/daily_sleep_distribution.png", dpi=300)
+    plt.show()
+sleep_hours = daily_sleep_analysis(daily_df)
+plot_daily_sleep_analysis(sleep_hours)
