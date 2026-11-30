@@ -305,3 +305,53 @@ def plot_sleep_vs_study_hours(sleep_study):
     plt.show()
 sleep_study = sleep_vs_study_hours(daily_df)
 plot_sleep_vs_study_hours(sleep_study)
+
+# Question 7: Which day of the week do I usually study the most?
+def weekly_study_patterns(data):
+    # Create a copy of the daily DataFrame
+    weekly_data = data.copy()
+
+    # Extract the day of the week from each date
+    weekly_data["day_of_week"] = weekly_data["date"].dt.day_name()
+
+    # Calculate average study hours for each weekday
+    weekly_hours = weekly_data.groupby("day_of_week")["study_hours"].mean()
+
+    # Set the correct order of weekdays
+    days = [
+        "Monday", "Tuesday", "Wednesday", "Thursday",
+        "Friday", "Saturday", "Sunday"
+    ]
+
+    weekly_hours = weekly_hours.reindex(days)
+
+    print("\nAverage study hours by day of the week:")
+    print(weekly_hours.round(2))
+
+    # Find the most and least active weekdays
+    print(f"\nMost active weekday: {weekly_hours.idxmax()}")
+    print(f"Least active weekday: {weekly_hours.idxmin()}")
+
+    return weekly_hours
+
+# Create a bar chart showing weekly study patterns
+def plot_weekly_study_patterns(weekly_hours):
+    plt.figure(figsize=(10, 6))
+
+    weekly_hours.plot(kind="bar", color="teal")
+
+    plt.title("Average Study Hours by Day of the Week")
+    plt.xlabel("Day of the Week")
+    plt.ylabel("Average Study Hours")
+
+    plt.xticks(rotation=45, ha="right")
+    plt.ylim(bottom=0)
+    plt.grid(axis="y", alpha=0.3)
+
+    plt.tight_layout()
+
+    # Save the chart
+    plt.savefig("charts/weekly_study_patterns.png", dpi=300)
+    plt.show()
+weekly_hours = weekly_study_patterns(daily_df)
+plot_weekly_study_patterns(weekly_hours)
