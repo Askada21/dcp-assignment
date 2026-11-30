@@ -6,12 +6,14 @@ from pathlib import Path
 # Database file location
 DB_PATH = Path(__file__).resolve().parent / "study_tracker.db"
 
+
 # Connect to SQLite database
 def get_connection():
     if not DB_PATH.is_file():
         raise FileNotFoundError("Study tracker database not found.")
 
     return sqlite3.connect(DB_PATH)
+
 
 # Create the main application window
 root = tk.Tk()
@@ -82,82 +84,6 @@ page_content.pack(
 # Store navigation buttons
 nav_buttons = {}
 
-# Change the current page
-def show_page(page_name):
-    page_title.config(text=page_name)
-
-    # Update the selected button colour
-    for name, button in nav_buttons.items():
-        if name == page_name:
-            button.config(bg="#34557D")
-        else:
-            button.config(bg="#17263D")
-
-
-# Create sidebar navigation buttons
-def create_nav_button(text):
-    button = tk.Label(
-        sidebar,
-        text=text,
-        font=("Arial", 13),
-        bg="#17263D",
-        fg="white",
-        cursor="hand2",
-        anchor="w",
-        padx=20,
-        pady=12
-    )
-
-    button.pack(fill="x", padx=10, pady=4)
-
-    # Store the button
-    nav_buttons[text] = button
-
-    # Handle mouse clicks
-    button.bind(
-        "<Button-1>",
-        lambda event: show_page(text)
-    )
-
-    # Change colour when the mouse enters
-    button.bind(
-        "<Enter>",
-        lambda event: button.config(bg="#34557D")
-    )
-
-    # Restore colour when the mouse leaves
-    def on_leave(event):
-        if page_title.cget("text") == text:
-            button.config(bg="#34557D")
-        else:
-            button.config(bg="#17263D")
-
-    button.bind("<Leave>", on_leave)
-
-
-# Navigation pages
-pages = [
-    "Dashboard",
-    "Study Records",
-    "SQL Queries",
-    "Analytics",
-    "Add Record"
-]
-
-# Generate navigation buttons
-for page in pages:
-    create_nav_button(page)
-
-# Sidebar footer
-footer = tk.Label(
-    sidebar,
-    text="Personal Study Tracker\nPython & SQLite",
-    font=("Arial", 10),
-    bg="#17263D",
-    fg="#A9BBD2"
-)
-
-footer.pack(side="bottom", pady=20)
 
 # Retrieve dashboard statistics from SQLite
 def get_dashboard_statistics():
@@ -203,6 +129,7 @@ def get_dashboard_statistics():
     finally:
         connection.close()
 
+
 # Create a dashboard statistics card
 def create_kpi_card(parent, title, value, row, column):
     card = tk.Frame(
@@ -239,6 +166,7 @@ def create_kpi_card(parent, title, value, row, column):
     )
 
     value_label.pack(anchor="w", pady=(10, 0))
+
 
 # Display dashboard content
 def show_dashboard():
@@ -312,6 +240,7 @@ def show_dashboard():
         1, 2
     )
 
+
 # Change the current page
 def show_page(page_name):
     page_title.config(text=page_name)
@@ -330,6 +259,75 @@ def show_page(page_name):
     # Display the selected page
     if page_name == "Dashboard":
         show_dashboard()
+
+
+# Create sidebar navigation buttons
+def create_nav_button(text):
+    button = tk.Label(
+        sidebar,
+        text=text,
+        font=("Arial", 13),
+        bg="#17263D",
+        fg="white",
+        cursor="hand2",
+        anchor="w",
+        padx=20,
+        pady=12
+    )
+
+    button.pack(fill="x", padx=10, pady=4)
+
+    # Store the button
+    nav_buttons[text] = button
+
+    # Handle mouse clicks
+    button.bind(
+        "<Button-1>",
+        lambda event: show_page(text)
+    )
+
+    # Change colour when the mouse enters
+    button.bind(
+        "<Enter>",
+        lambda event: button.config(bg="#34557D")
+    )
+
+    # Restore colour when the mouse leaves
+    def on_leave(event):
+        if page_title.cget("text") == text:
+            button.config(bg="#34557D")
+        else:
+            button.config(bg="#17263D")
+
+    button.bind("<Leave>", on_leave)
+
+
+# Navigation pages
+pages = [
+    "Dashboard",
+    "Study Records",
+    "SQL Queries",
+    "Analytics",
+    "Add Record"
+]
+
+# Generate navigation buttons
+for page in pages:
+    create_nav_button(page)
+
+# Sidebar footer
+footer = tk.Label(
+    sidebar,
+    text="Personal Study Tracker\nPython & SQLite",
+    font=("Arial", 10),
+    bg="#17263D",
+    fg="#A9BBD2"
+)
+
+footer.pack(side="bottom", pady=20)
+
+# Display Dashboard by default
+show_page("Dashboard")
 
 # Start the application
 root.mainloop()
