@@ -85,7 +85,6 @@ def plot_study_hours_by_subject(subject_hours):
     plt.tight_layout() #Prevents labels from being cut off
 
     plt.savefig("charts/study_hours_by_subject.png", dpi=300)
-
     plt.show()
 subject_hours = study_hours_by_subject(study_df)
 plot_study_hours_by_subject(subject_hours)
@@ -125,7 +124,6 @@ def plot_productivity_by_location(location_productivity):
 
     # Save the chart
     plt.savefig("charts/productivity_by_location.png", dpi=300)
-
     plt.show()
 location_productivity = productivity_by_location(study_df)
 plot_productivity_by_location(location_productivity)
@@ -177,7 +175,6 @@ def plot_daily_study_hours(daily_hours):
     plt.tight_layout()
 
     plt.savefig("charts/daily_study_hours.png", dpi=300)
-
     plt.show()
 daily_hours = daily_study_hours(daily_df)
 plot_daily_study_hours(daily_hours)
@@ -219,7 +216,6 @@ def plot_study_duration_distribution(durations):
 
     # Save the chart
     plt.savefig("charts/study_duration_distribution.png", dpi=300)
-
     plt.show()
 durations = study_duration_distribution(study_df)
 plot_study_duration_distribution(durations)
@@ -267,3 +263,45 @@ def plot_sleep_vs_productivity(sleep_productivity):
     plt.show()
 sleep_productivity = sleep_vs_productivity(daily_df)
 plot_sleep_vs_productivity(sleep_productivity)
+
+# Question 6: Is there a relationship between sleep and study hours?
+def sleep_vs_study_hours(data):
+    # Select relevant columns and remove missing values
+    sleep_study = data[["sleep_hours", "study_hours"]].dropna()
+
+    # Calculate correlation between sleep and study hours
+    correlation = sleep_study["sleep_hours"].corr(
+        sleep_study["study_hours"]
+    )
+
+    print("\nSleep and study hours analysis:")
+    print(f"Number of days analysed: {len(sleep_study)}")
+    print(f"Correlation coefficient: {correlation:.3f}")
+
+    return sleep_study
+
+# Create a scatter plot showing sleep and daily study hours
+def plot_sleep_vs_study_hours(sleep_study):
+    plt.figure(figsize=(10, 6))
+
+    plt.scatter(
+        sleep_study["sleep_hours"],
+        sleep_study["study_hours"],
+        color="darkorange",
+        alpha=0.7,
+        edgecolors="black"
+    )
+
+    plt.title("Relationship Between Sleep and Daily Study Hours")
+    plt.xlabel("Sleep Hours")
+    plt.ylabel("Daily Study Hours")
+
+    plt.ylim(bottom=0)
+    plt.grid(True, alpha=0.3)
+    plt.tight_layout()
+
+    # Save the chart
+    plt.savefig("charts/sleep_vs_study_hours.png", dpi=300)
+    plt.show()
+sleep_study = sleep_vs_study_hours(daily_df)
+plot_sleep_vs_study_hours(sleep_study)
