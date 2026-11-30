@@ -4,6 +4,7 @@ import sqlite3
 from pathlib import Path
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+from datetime import datetime
 
 # Database file location
 DB_PATH = Path(__file__).resolve().parent / "study_tracker.db"
@@ -438,13 +439,14 @@ footer = tk.Label(
 
 footer.pack(side="bottom", pady=20)
 
-# Retrieve all study records from SQLite
-def get_study_records():
+# Retrieve study records with optional filters
+def get_study_records(subject="All", location="All", date=""):
+
     connection = get_connection()
     cursor = connection.cursor()
 
     try:
-        cursor.execute("""
+        query = """
             select date,
                    study_hours,
                    subject,
@@ -453,10 +455,34 @@ def get_study_records():
                    study_status,
                    sleep_hours
             from study_tracker
+            where 1 = 1
+        """
+
+        parameters = []
+
+        # Filter by subject
+        if subject != "All":
+            query += " and subject = ?"
+            parameters.append(subject)
+
+        # Filter by location
+        if location != "All":
+            query += " and study_location = ?"
+            parameters.append(location)
+
+        # Filter by date
+        if date:
+            query += " and date = ?"
+            parameters.append(date)
+
+        # Sort records chronologically
+        query += """
             order by substr(date, 7, 4),
                      substr(date, 4, 2),
                      substr(date, 1, 2)
-        """)
+        """
+
+        cursor.execute(query, parameters)
 
         return cursor.fetchall()
 
@@ -484,10 +510,101 @@ def show_study_records():
 
     subtitle.pack(anchor="w", pady=(0, 15))
 
-    # Display the number of records
+    # Retrieve unique subjects and locations
+    subjects = sorted({
+        record[2] for record in records
+        if record[2]
+    })
+
+    locations = sorted({
+        record[4] for record in records
+        if record[4]
+    })
+
+    # Filter variables
+    subject_var = tk.StringVar(value="All")
+    location_var = tk.StringVar(value="All")
+    date_var = tk.StringVar()
+
+    # Create filter container
+    filter_frame = tk.Frame(
+        page_content,
+        bg="white",
+        padx=15,
+        pady=15
+    )
+
+    filter_frame.pack(fill="x", pady=(0, 15))
+
+    # Subject filter
+    tk.Label(
+        filter_frame,
+        text="Subject",
+        bg="white",
+        fg="#17263D"
+    ).grid(row=0, column=0, sticky="w")
+
+    subject_dropdown = ttk.Combobox(
+        filter_frame,
+        textvariable=subject_var,
+        values=["All"] + subjects,
+        state="readonly",
+        width=25
+    )
+
+    subject_dropdown.grid(
+        row=1, column=0,
+        padx=(0, 10),
+        sticky="ew"
+    )
+
+    # Location filter
+    tk.Label(
+        filter_frame,
+        text="Location",
+        bg="white",
+        fg="#17263D"
+    ).grid(row=0, column=1, sticky="w")
+
+    location_dropdown = ttk.Combobox(
+        filter_frame,
+        textvariable=location_var,
+        values=["All"] + locations,
+        state="readonly",
+        width=15
+    )
+
+    location_dropdown.grid(
+        row=1, column=1,
+        padx=(0, 10),
+        sticky="ew"
+    )
+
+    # Date filter
+    tk.Label(
+        filter_frame,
+        text="Date (DD-MM-YYYY)",
+        bg="white",
+        fg="#17263D"
+    ).grid(row=0, column=2, sticky="w")
+
+    date_entry = ttk.Entry(
+        filter_frame,
+        textvariable=date_var,
+        width=18
+    )
+
+    date_entry.grid(
+        row=1, column=2,
+        sticky="ew"
+    )
+
+    for column in range(3):
+        filter_frame.grid_columnconfigure(column, weight=1)
+
+    # Record counter
     record_count = tk.Label(
         page_content,
-        text=f"Total records: {len(records)}",
         font=("Arial", 12),
         bg="#F5F7FB",
         fg="#64748B"
@@ -539,55 +656,135 @@ def show_study_records():
     tree.column("study_status", width=70, anchor="center")
     tree.column("sleep_hours", width=90, anchor="center")
 
-    # Insert records into the table
-    for record in records:
+    # Update the records displayed in the table
+    def update_table(new_records):
 
-        # Replace missing values with a dash
-        values = [
-            "-" if value is None else value
-            for value in record
-        ]
+        # Remove existing rows
+        for item in tree.get_children():
+            tree.delete(item)
 
-        tree.insert("", "end", values=values)
+        # Insert matching records
+        for record in new_records:
 
-    # Create vertical scrollbar
+            values = [
+                "-" if value is None else value
+                for value in record
+            ]
+
+            tree.insert("", "end", values=values)
+
+        # Update record counter
+        record_count.config(
+            text=f"Showing {len(new_records)} of {len(records)} records"
+        )
+
+    # Apply selected filters
+    def apply_filters():
+
+        subject = subject_var.get()
+        location = location_var.get()
+        date = date_var.get().strip()
+
+        # Validate date format
+        if date:
+            try:
+                parsed_date = datetime.strptime(date, "%d-%m-%Y")
+                date = parsed_date.strftime("%d-%m-%Y")
+
+            except ValueError:
+                messagebox.showwarning(
+                    "Invalid Date",
+                    "Please enter a valid date in DD-MM-YYYY format."
+                )
+                return
+
+        try:
+            filtered_records = get_study_records(
+                subject,
+                location,
+                date
+            )
+
+            update_table(filtered_records)
+
+        except (sqlite3.Error, FileNotFoundError) as error:
+            messagebox.showerror("Database Error", str(error))
+
+    # Reset all filters
+    def reset_filters():
+
+        subject_var.set("All")
+        location_var.set("All")
+        date_var.set("")
+
+        apply_filters()
+
+    # Search button
+    search_button = ttk.Button(
+        filter_frame,
+        text="Search",
+        command=apply_filters
+    )
+
+    search_button.grid(
+        row=2, column=0,
+        sticky="w",
+        pady=(15, 0)
+    )
+
+    # Reset button
+    reset_button = ttk.Button(
+        filter_frame,
+        text="Reset Filters",
+        command=reset_filters
+    )
+
+    reset_button.grid(
+        row=2, column=1,
+        sticky="w",
+        pady=(15, 0)
+    )
+
+    # Allow searching by pressing Enter
+    date_entry.bind(
+        "<Return>",
+        lambda event: apply_filters()
+    )
+
+    # Create scrollbars
     vertical_scrollbar = ttk.Scrollbar(
         table_frame,
         orient="vertical",
         command=tree.yview
     )
 
-    # Create horizontal scrollbar
     horizontal_scrollbar = ttk.Scrollbar(
         table_frame,
         orient="horizontal",
         command=tree.xview
     )
 
-    # Connect scrollbars to the table
     tree.configure(
         yscrollcommand=vertical_scrollbar.set,
         xscrollcommand=horizontal_scrollbar.set
     )
 
-    # Position the table and scrollbars
+    # Position table and scrollbars
     tree.grid(row=0, column=0, sticky="nsew")
 
     vertical_scrollbar.grid(
-        row=0,
-        column=1,
-        sticky="ns"
+        row=0, column=1, sticky="ns"
     )
 
     horizontal_scrollbar.grid(
-        row=1,
-        column=0,
-        sticky="ew"
+        row=1, column=0, sticky="ew"
     )
 
-    # Allow the table to resize
     table_frame.grid_rowconfigure(0, weight=1)
     table_frame.grid_columnconfigure(0, weight=1)
+
+    # Display all records initially
+    update_table(records)
 
 # Change the current page
 def show_page(page_name):
