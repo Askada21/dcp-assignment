@@ -227,9 +227,9 @@ Locations have very unequal sample sizes, especially the single Study Room sessi
 
 These two photos document study activities represented in the dataset. Captions describe the visible materials; collection dates and links to individual CSV rows have not been inferred from the images.
 
-![Mathematics exercises, handwritten notebook and calculator](images/data_collection/math_study.jpeg)
-
-![SQL study session showing queries and exercise instructions](images/data_collection/database_study.jpeg)
+| Mathematics study session | Database study session |
+|:---:|:---:|
+| <img src="images/data_collection/math_study.jpeg" alt="Mathematics exercises, handwritten notebook and calculator" width="260"> | <img src="images/data_collection/database_study.jpeg" alt="SQL study session showing queries and exercise instructions" width="260"> |
 
 ## Git history
 
