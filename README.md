@@ -85,33 +85,52 @@ The project is currently in the data collection and planning stage.
 
 # Instructions for use
 
-The project is currently under development.
-
 The collected data is stored in `data/study_tracker.csv`.
 
-**Requirements:**
+## Requirements
+
 - Python 3
 - Pandas
-- VS Code or another Python development environment
+- Matplotlib
+- SQLite
+- Tkinter
 
-**To view the initial dataset:**
+## Installation
 
 1. Clone or download the GitHub repository.
-2. Open the project folder in VS Code or another Python development environment.
+
+2. Open the project folder in VS Code or another
+   Python development environment.
+
 3. Make sure Python 3 is installed.
-4. Install Pandas if it is not already installed:
+
+4. Install the required Python libraries:
 
    ```bash
-   python3 -m pip install pandas
+   python3 -m pip install -r requirements.txt
    ```
 
-5. Run `main.py` using Python 3:
+## Running the application
 
-   ```bash
-   python3 main.py
-   ```
+To launch the graphical user interface (GUI):
 
-The full application instructions will be added as the project develops.
+```bash
+python3 gui.py
+```
+
+To run the command-line application:
+
+```bash
+python3 main.py
+```
+
+## Application features
+
+- View the study dashboard.
+- View study records.
+- Explore data using SQL queries.
+- Analyse study habits through charts.
+- Add new study records.
 
 # How it works:
 
@@ -171,6 +190,19 @@ So far, this project has involved planning a dataset, defining different data ty
 I am also developing my understanding of how Pandas can be used to work with structured data.
 
 This section will be expanded as I implement database storage, data analysis, visualisations, and interactive features. -->
+
+<!-- ## Data Collection Evidence
+
+I collected my own study data by recording
+study hours, productivity, study location,
+and sleep hours.
+
+The following photos document my data
+collection process.
+
+![Study Session 1](images/data_collection/study_day1.jpg)
+
+![Study Session 2](images/data_collection/study_day2.jpg)-->
 
 
 <!-- ========== STUDY TRACKER ==========
