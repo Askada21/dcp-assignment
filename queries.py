@@ -1,3 +1,5 @@
+# Runs predefined SQL queries, such as total hours per subject, 
+# average productivity per location and session counts. Prints the results in the terminal
 import sqlite3
 
 # SQL queries and data retrieval

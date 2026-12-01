@@ -1,3 +1,5 @@
+# Loads database records into Pandas, calculates statistics and generates the eight Matplotlib charts.
+#  It groups records by date for daily statistics.
 import sqlite3
 import pandas as pd
 import matplotlib.pyplot as plt

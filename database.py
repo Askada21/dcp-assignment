@@ -1,3 +1,5 @@
+# Reads the CSV, checks dates, types, missing values and ranges, then inserts accepted records into SQLite. 
+# Running it rebuilds the table from the CSV
 import csv 
 import sqlite3
 from datetime import datetime
@@ -110,6 +112,7 @@ with open('data/study_tracker.csv', 'r', encoding='utf-8-sig') as file:
             if row["subject"] is not None or row["study_location"] is not None or row["productivity(1-5)"] is not None:
                 print("Inconsistent study record:", row["date"])
                 continue
+
         # Insert Valid Data into SQLite
         cursor.execute(""" 
             insert into study_tracker (
