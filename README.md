@@ -206,9 +206,21 @@ Wednesday has the highest mean daily study time, **2.60 hours** across 6 recorde
 
 ![Average study hours by weekday](charts/weekly_study_patterns.png)
 
-The remaining charts show changes in total daily study time and the distribution of individual session durations:
+## 7. How does my study time change over time?
+
+The line chart shows total study hours for each of the **46 recorded days**, adding together sessions on the same date. Daily study time varies from **0 to 4.55 hours**, with an average of **1.94 hours per recorded day**, including non-study days. The highest totals occur on **21 October and 30 November 2026**, both with **4.55 hours** of studying.
+
+There are **four recorded non-study days**: 24 and 29 October, and 15 and 16 November. The chart shows considerable day-to-day variation rather than a steady increase or decrease. 
 
 ![Daily study hours over time](charts/daily_study_hours.png)
+
+## 8. How long do my study sessions usually last?
+
+The histogram groups the durations of **61 individual study sessions** into intervals. Taller bars represent intervals containing more sessions. Non-study days are excluded because they are not study sessions.
+
+The average session lasts **1.47 hours** (about 1 hour 28 minutes), and the median is **1.32 hours** (about 1 hour 19 minutes). **33 of the 61 sessions** last between **1 and 2 hours**, inclusive. The shortest session is **0.10 hours** (6 minutes), and the longest is **4.45 hours** (4 hours 27 minutes).
+
+Only **three sessions exceed 3 hours**. These longer sessions produce a tail on the right of the distribution and raise the mean above the median. Overall, sessions of around one to two hours are more common than very long sessions.
 
 ![Study session duration distribution](charts/study_duration_distribution.png)
 
