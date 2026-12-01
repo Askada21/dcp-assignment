@@ -132,23 +132,33 @@ python3 main.py
 - Analyse study habits through charts.
 - Add new study records.
 
-# How it works:
+# How it works
 
-Currently, study observations are recorded manually in `data/study_tracker.csv`.
+Study observations are collected manually and stored in `data/study_tracker.csv`.
 
 Each record contains information about the date, study duration, subject, productivity, location, study status, and sleep duration.
 
-The planned application workflow is:
+The application works as follows:
 
-1. Read the collected CSV data using Python.
-2. Validate the data and handle missing values.
-3. Store the validated records in an SQLite database.
-4. Retrieve data from the database using SQL queries.
-5. Analyse the data using Pandas.
-6. Create visualisations using Matplotlib.
-7. Allow users to explore the dataset through an interactive menu.
+1. Reads the collected CSV data using Python.
+2. Validates the data and handles missing values.
+3. Stores the validated records in an SQLite database.
+4. Retrieves data from the database using SQL queries.
+5. Analyses the data using Pandas.
+6. Creates visualisations using Matplotlib.
+7. Displays study statistics through an interactive dashboard.
+8. Allows users to view and explore study records.
+9. Allows users to add new study records through the graphical user interface (GUI).
 
-The application is still being developed, so these steps describe the planned final functionality.
+The graphical user interface provides five main sections:
+
+- **Dashboard** – displays an overview of study statistics.
+- **Study Records** – displays collected study records.
+- **SQL Queries** – allows users to explore data using SQL queries.
+- **Analytics** – displays charts and analysis results.
+- **Add Record** – allows users to enter new study observations.
+
+The application combines data collection, database management, data analysis and visualisation in one system.
 
 # Findings
 
