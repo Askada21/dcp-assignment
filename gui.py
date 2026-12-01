@@ -295,7 +295,6 @@ def show_dashboard():
 
     subtitle = tk.Label(
         page_content,
-        text="Overview of your study activity",
         font=("Arial", 13),
         bg="#F5F7FB",
         fg="#64748B"
@@ -450,7 +449,6 @@ def show_sql_queries():
     # Page subtitle
     subtitle = tk.Label(
         page_content,
-        text="Explore your study habits using database queries",
         font=("Arial", 13),
         bg="#F5F7FB",
         fg="#64748B"
@@ -911,7 +909,6 @@ def show_study_records():
     # Page subtitle
     subtitle = tk.Label(
         page_content,
-        text="Explore your recorded study activity",
         font=("Arial", 13),
         bg="#F5F7FB",
         fg="#64748B"
@@ -1659,7 +1656,6 @@ def show_analytics():
     # Page subtitle
     subtitle = tk.Label(
         page_content,
-        text="Discover patterns in your study habits",
         font=("Arial", 13),
         bg="#F5F7FB",
         fg="#64748B"
@@ -2104,7 +2100,6 @@ def show_add_record():
     # Page subtitle
     subtitle = tk.Label(
         page_content,
-        text="Record today's study activity",
         font=("Arial", 13),
         bg="#F5F7FB",
         fg="#64748B"

@@ -12,6 +12,14 @@ The dataset also aims to explore potential relationships between sleep duration,
 
 All observations are collected and recorded manually.
 
+## Storage and validation
+
+The CSV field `productivity(1-5)` maps to SQLite column `productivity`. All other names are unchanged. CSV numeric text is converted to numbers on loading, blank fields become SQL `NULL`, and SQLite stores dates as text in DD-MM-YYYY format.
+
+The loader accepts valid historical dates. The GUI accepts today's date only. Sleep may be missing in imported CSV rows, but the GUI requires a finite number from 0 to 24. Productivity is required for study sessions and blank for non-study days. Subject and location are required for study sessions; the loader does not enforce a fixed category list.
+
+The GUI also checks consistent sleep and status across today's records, prevents duplicate non-study observations and limits total daily study hours to 24. The loader validates individual rows but does not check these cross-row rules. Recording to two decimal places is a collection convention, not a precision restriction enforced by the code.
+
 ## Variables
 
 ### 1. date
@@ -28,7 +36,7 @@ All observations are collected and recorded manually.
 - **Description:** Number of hours spent studying during a session.
 - **Example:** 2.5
 - **Unit:** Hours
-- **Allowed Values:** 0 or greater
+- **Allowed Values:** 0–24 hours per row; greater than 0 for `Yes`, exactly 0 for `No`. The GUI also rejects daily totals above 24; the CSV loader checks each row separately.
 - **Measurement Method:** Study duration is recorded in minutes and converted to decimal hours.
 
 **Examples:**
@@ -44,11 +52,11 @@ All observations are collected and recorded manually.
 
 - **Data Type:** String / Categorical (Nominal)
 - **Description:** Name of the subject studied during the session.
-- **Examples:** Python, SQL, Analytics for Decision Making, Mathematics
+- **Examples:** Math, Database, Data Centric Programming, Analytics for Decision Making
 - **Unit:** Not applicable
 - **Measurement Method:** Recorded manually based on the subject studied.
 
-### 4. productivity
+### 4. productivity(1-5)
 
 - **Data Type:** Integer / Categorical (Ordinal)
 - **Description:** Self-reported productivity rating for each study session.
@@ -84,7 +92,7 @@ All observations are collected and recorded manually.
 - **Unit:** Not applicable
 - **Measurement Method:** Recorded manually based on whether any studying took place that day.
 
-A session marked `No` may still have recorded study hours if the planned session was not fully completed.
+A `No` observation is a non-study day: `study_hours` must be 0, and subject, productivity and location must be blank. It does not mean an unfinished planned session. A `Yes` session requires positive study hours and all three session fields.
 
 ### 7. sleep_hours
 
@@ -104,7 +112,7 @@ A session marked `No` may still have recorded study hours if the planned session
 - Multiple study sessions can have the same date.
 - Sleep hours refer to the previous night's sleep.
 - If multiple study sessions occur on the same date, the same sleep duration is recorded for each session.
-- Study status indicates whether I studied on that day.
+- Study status indicates whether I studied on that day: `Yes` means studying occurred; `No` requires zero study hours and blank session fields.
 - Days without studying may be recorded with `study_hours = 0`, blank subject, productivity and location fields, and `study_status = No`.
 - Column names and categorical values should remain consistent throughout the dataset.
 - Missing observations are not invented or estimated later.
@@ -124,11 +132,11 @@ A session marked `No` may still have recorded study hours if the planned session
 - Does study location relate to my productivity?
 - How does my study duration vary across different days of the week?
 
-## Planned Data Analysis
+## Data Analysis
 
-The dataset will be analysed using Python, Pandas, and SQLite.
+The dataset is analysed using Python, Pandas, and SQLite.
 
-The planned analysis includes:
+The implemented analysis includes:
 
 - Calculating total and average study hours.
 - Grouping study hours by subject.
@@ -137,7 +145,7 @@ The planned analysis includes:
 - Investigating relationships between sleep duration and productivity.
 - Comparing study duration across days of the week.
 
-Because multiple sessions can occur on the same date, sleep duration will be counted once per date when calculating daily sleep statistics.
+Because multiple sessions can occur on the same date, sleep duration is counted once per date when calculating daily sleep statistics.
 
 ## Data Integrity
 
@@ -147,4 +155,4 @@ All observations are based on my own daily activities.
 - No downloaded or scraped datasets are used.
 - No AI-generated or synthetic data is included.
 - Missing historical observations are not invented.
-- GitHub commits will document the data collection process.
+- Local Git history documents regular additions, with some observations committed together or after their observation date. See the README for evidence and limitations; live GitHub push dates have not been verified.

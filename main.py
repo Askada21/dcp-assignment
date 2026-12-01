@@ -1,11 +1,3 @@
-#Before starting work
-# git pull --rebase origin main
-
-# After updating study_tracker.csv:
-# git add study_tracker.csv
-# git commit -m "Add day 7"
-# git push origin main
-
 import pandas as pd
 
 df = pd.read_csv("data/study_tracker.csv")
@@ -27,9 +19,6 @@ df = pd.read_csv("data/study_tracker.csv")
 # df["day_of_week"] = df["date"].dt.day_name()
 
 # Если хочешь, чтобы в выводе дата тоже отображалась как DD-MM-YYYY, можешь написать:
-# # Convert date column to datetime
-# df["date"] = pd.to_datetime(df["date"], format="%d-%m-%Y")
-
 # Convert date column to datetime
 df["date"] = pd.to_datetime(df["date"], format="%d-%m-%Y")
 

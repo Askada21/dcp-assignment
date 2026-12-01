@@ -2,6 +2,8 @@ import csv
 import sqlite3
 from datetime import datetime
 
+# Load, clean, validate and store data
+
 connection = sqlite3.connect('study_tracker.db')
 cursor = connection.cursor()
 
