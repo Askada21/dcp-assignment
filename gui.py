@@ -2138,7 +2138,8 @@ def show_add_record():
             datetime.now().strftime("%d-%m-%Y")
         )
 
-    # Validate and permanently save the record
+    
+        # Validate and permanently save the record
     def save_record():
 
         try:
@@ -2185,8 +2186,8 @@ def show_add_record():
             "to SQLite and CSV."
         )
 
-        # Clear form after successful saving
-        clear_form()
+        # Automatically display updated Dashboard
+        show_page("Dashboard")
 
     # Button container
     button_frame = tk.Frame(
