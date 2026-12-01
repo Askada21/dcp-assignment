@@ -12,8 +12,6 @@ Student Number: A00028295
 
 This project tracks and analyses my personal study habits using manually recorded observations. Python validates the CSV and loads it into SQLite. Pandas analyses the database, Matplotlib produces charts, and a Tkinter application provides interactive exploration and entry of today's records.
 
-Git and GitHub provide version control and a record of data collection.
-
 All observations are based on my own daily activities. No downloaded, scraped, AI-generated or retrospectively estimated observations are used. Missing observations are not invented later.
 
 # Application
