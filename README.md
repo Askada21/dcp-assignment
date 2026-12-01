@@ -52,14 +52,14 @@ The entry form collects today's study status, subject, study hours, productivity
 
 # Questions
 
-1. Is there a relationship between sleep duration and study productivity?
-2. Which subjects do I spend the most time studying?
-3. Does study location relate to my productivity?
-4. What is my average sleep duration?
-5. Do I study more hours after getting more sleep?
-6. How does my study duration vary across different days of the week?
-7. How does my study time change over time?
-8. How long do my study sessions usually last?
+1. **Is there a relationship between sleep duration and study productivity?**
+2. **Which subjects do I spend the most time studying?**
+3. **Does study location relate to my productivity?**
+4. **What is my average sleep duration?**
+5. **Do I study more hours after getting more sleep?**
+6. **How does my study duration vary across different days of the week?**
+7. **How does my study time change over time?**
+8. **How long do my study sessions usually last?**
 
 # Data Dictionary
 
