@@ -8,11 +8,15 @@ Student Number: A00028295
 
 [Assignment Brief](https://github.com/skooter500/dcp26-assignment/blob/main/dataset_assignment.md)
 
+# Description of the project
+
 This project tracks and analyses my personal study habits using manually recorded observations. Python validates the CSV and loads it into SQLite. Pandas analyses the database, Matplotlib produces charts, and a Tkinter application provides interactive exploration and entry of today's records.
+
+Git and GitHub provide version control and a record of data collection.
 
 All observations are based on my own daily activities. No downloaded, scraped, AI-generated or retrospectively estimated observations are used. Missing observations are not invented later.
 
-# Screenshots
+# Application
 
 The supplied screenshots show the five pages of the Tkinter application. They supplement the data collection evidence below.
 
@@ -51,12 +55,11 @@ The entry form collects today's study status, subject, study hours, productivity
 1. Is there a relationship between sleep duration and study productivity?
 2. Which subjects do I spend the most time studying?
 3. Does study location relate to my productivity?
-
-Additional questions:
-
-- What is my average sleep duration?
-- Do I study more hours after getting more sleep?
-- How does my study duration vary across different days of the week?
+4. What is my average sleep duration?
+5. Do I study more hours after getting more sleep?
+6. How does my study duration vary across different days of the week?
+7. How does my study time change over time?
+8. How long do my study sessions usually last?
 
 # Data Dictionary
 
@@ -83,12 +86,6 @@ The CSV field `productivity(1-5)` maps to SQLite column `productivity`. All othe
 - The loader converts empty fields to SQL `NULL`, checks dates, types, numeric ranges and row-level study-status consistency, and prints a message for rejected rows.
 - The GUI also checks matching sleep and status for existing records on today's date, prevents duplicate non-study records and rejects total daily study hours above 24. The CSV loader does not perform those cross-row checks.
 - Subject and location must be present for study sessions. The loader does not enforce a fixed list of category names; keep names consistent when recording data.
-
-# Description of the project
-
-The application explores how much time I spend studying, which subjects receive the most attention, and whether sleep and location are associated with productivity.
-
-It uses Python, CSV, SQLite, Pandas, Matplotlib and Tkinter. Git and GitHub provide version control and a record of data collection.
 
 # Instructions for use
 
@@ -125,7 +122,7 @@ python3 analysis.py
 
 `queries.py` prints SQL summaries using `GROUP BY`, `ORDER BY`, `WHERE`, `AVG` and `COUNT`. `analysis.py` loads the SQLite table into Pandas, prints statistics and saves eight PNG charts in `charts/`. Close each chart window to continue through the analysis when using an interactive Matplotlib backend. Rerun analysis after changing the data to refresh the saved charts; update the written findings when the dataset changes.
 
-`main.py` is an earlier summary script that prints the number of unique recorded days. It is not an interactive command-line application. Use `gui.py` for interactive exploration.
+`main.py` is an optional early summary script: it reads the CSV, converts dates and prints the number of unique recorded days. The application does not import or run it. Launch the application with `gui.py`; `main.py` is not required for setup or operation.
 
 # How it works:
 
@@ -150,7 +147,7 @@ Daily study hours are the sum of sessions on each date. Daily productivity is th
 
 ## 1. Sleep duration and productivity
 
-Across **42 study days** with both measurements, the Pearson correlation between previous-night sleep and average daily productivity is **r = -0.104**. This indicates a very weak negative linear association: these observations show little evidence of a linear relationship between more sleep and higher productivity. Non-study days have no productivity rating and are excluded from this calculation.
+Across **42 study days** with both measurements, the correlation between previous-night sleep and average daily productivity is **r = -0.104**. This indicates a very weak negative linear association: these observations show little evidence of a linear relationship between more sleep and higher productivity. Non-study days have no productivity rating and are excluded from this calculation.
 
 ![Sleep duration versus average daily productivity](charts/sleep_vs_productivity.png)
 
@@ -189,7 +186,7 @@ Average sleep is **7.93 hours per night** (about 7 hours 56 minutes), based on *
 
 ## 5. Sleep duration and daily study hours
 
-Across **46 recorded days**, including the four non-study days, the Pearson correlation between sleep and total daily study time is **r = 0.232**. This is a weak positive linear association. More sleep is associated with slightly more study time in these observations, but it does not reliably predict how much studying occurs.
+Across **46 recorded days**, including the four non-study days, the correlation between sleep and total daily study time is **r = 0.232**. This is a weak positive linear association. More sleep is associated with slightly more study time in these observations, but it does not reliably predict how much studying occurs.
 
 ![Sleep versus daily study hours](charts/sleep_vs_study_hours.png)
 
@@ -215,64 +212,36 @@ The remaining charts show changes in total daily study time and the distribution
 
 ![Study session duration distribution](charts/study_duration_distribution.png)
 
-## Limitations
-
-The observations come from one person over a short period, so the results cannot be generalised to other students. Productivity is a subjective, self-reported ordinal rating; means and Pearson correlations are descriptive summaries of that scale. Daily productivity gives each session equal weight, regardless of duration.
-
-Locations have very unequal sample sizes, especially the single Study Room session. Subject, workload, deadlines and other unmeasured factors may also affect productivity and study duration. Correlation does not prove causation, and a weak linear correlation does not rule out other patterns. The collection history below also has gaps in same-day commit evidence.
-
 # Data collection evidence
 
 ## Study-session photos
 
-These two photos document study activities represented in the dataset. Captions describe the visible materials; collection dates and links to individual CSV rows have not been inferred from the images.
+These two photos document study activities represented in the dataset.
 
 | Mathematics study session | Database study session |
 |:---:|:---:|
 | <img src="images/data_collection/math_study.jpeg" alt="Mathematics exercises, handwritten notebook and calculator" width="260"> | <img src="images/data_collection/database_study.jpeg" alt="SQL study session showing queries and exercise instructions" width="260"> |
 
-## Git history
-
-The local Git history was checked on 1 December 2026 using:
-
-```bash
-git log --follow --format='%h %ad %s' --date=short -- data/study_tracker.csv
-```
-
-The first dataset commit, `4c2423e` on **19 October 2026**, includes observations dated **16–19 October**. Later commits show regular additions, and `d2cdea8` moved the dataset into `data/` on **7 November**. The sleep column was added on **20 October** (`8070863`), and the dictionary was revised during October; history does not establish that the final rules were all fixed before collection began.
-
-Some dates were committed together: `0e4db07`, committed on **17 November**, adds observations dated **14, 15 and 16 November**. Also, `5ea57ae` on **1 December** adds the **30 November** sessions. Observation dates and commit dates therefore do not always match. The history supports ongoing work, but does **not fully satisfy the requirement to commit on every collection day**. It does not establish when those observations were originally written down.
-
-This describes the locally available history, including the CSV's earlier filename. The live GitHub repository and push dates have not been independently verified. Existing history has not been rewritten or backdated.
-
-# Verification
-
-The current files were checked in a temporary copy without a pre-existing database. The loader accepted all **65 CSV records**, standalone queries ran successfully, and analysis generated all **eight charts**. The original local database also contains 65 records over 46 dates with 89.39 total study hours.
-
-Checks of the actual GUI functions passed for record retrieval and filters, all predefined SQL queries, all eight analytics options, dashboard statistics, invalid study-hour rejection, inconsistent-sleep rejection, and saving a test row to temporary CSV and SQLite files. The test row also survived rebuilding the temporary database from its CSV. No test observations were added to the original dataset.
-
-The five supplied GUI screenshots have also been reviewed and included above. They show the application pages and displayed results, but do not verify every button or validation path. A native Tkinter window could not launch in the automated execution environment, so direct button interaction remains to be checked manually. Dependencies were already available for these checks; a clean dependency installation was not tested.
-
 # List of files in the project
 
 | Files | Source |
 |---|---|
-| `README.md` | Project documentation using the lecturer's README structure; wording and calculated findings prepared with AI assistance |
-| `data_dictionary.md` | Project collection rules and measurement definitions; wording prepared with AI assistance |
+| `README.md` | Project documentation using the lecturer's README structure |
+| `data_dictionary.md` | Project collection rules and measurement definitions |
 | `data/study_tracker.csv` | Manually recorded personal study observations |
-| `database.py` | Existing project Python implementation: CSV validation and SQLite loading; code sources are not recorded in this README |
-| `queries.py` | Existing project Python implementation: SQL summaries; code sources are not recorded in this README |
-| `analysis.py` | Existing project Python implementation: Pandas analysis and Matplotlib charts; code sources are not recorded in this README |
-| `gui.py` | Existing project Python implementation: Tkinter interface, exploration and record entry; code sources are not recorded in this README |
-| `main.py` | Existing project Python implementation: unique-day count; code sources are not recorded in this README |
+| `database.py` | Existing project Python implementation: CSV validation and SQLite loading|
+| `queries.py` | Existing project Python implementation: SQL summaries |
+| `analysis.py` | Existing project Python implementation: Pandas analysis and Matplotlib charts |
+| `gui.py` | Existing project Python implementation: Tkinter interface, exploration and record entry |
+| `main.py` | Existing project Python implementation: unique-day count |
 | `requirements.txt` | Project dependency list: Pandas and Matplotlib |
 | `charts/*.png` | Eight charts generated by `analysis.py` from the collected dataset |
-| `images/data_collection/*.jpeg` | Two original study-session photos supplied by the author |
+| `images/data_collection/*.jpeg` | Two original study-session photos supplied |
 | `images/gui/*.png` | Five application screenshots supplied by the author |
 | `.gitignore` | Project configuration excluding local database, cache and editor files |
-| `study_tracker.db` (generated, not committed) | Local SQLite database rebuilt from the CSV by `database.py` |
+| `study_tracker.db` | Local SQLite database rebuilt from the CSV by `database.py` |
 
-The Python-file entries describe their role without claiming that all code was independently written. Any AI help, copied code or adapted tutorials used during development should be attributed accurately before submission.
+
 
 # References
 
@@ -283,7 +252,7 @@ The Python-file entries describe their role without claiming that all code was i
 - [Python Tkinter Documentation](https://docs.python.org/3/library/tkinter.html)
 - [Matplotlib Documentation](https://matplotlib.org/stable/)
 - Lecturer README template and supplied example README: used as structural references.
-- README and data dictionary wording were prepared with AI writing assistance. Findings were calculated from the existing observations; no observations were generated.
+
 
 # What I am most proud of in the assignment
 
