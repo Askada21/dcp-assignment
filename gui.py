@@ -782,6 +782,122 @@ def get_study_records(subject="All", location="All", date=""):
     finally:
         connection.close()
 
+# Delete a selected record from SQLite and CSV
+def delete_record_from_storage(record):
+
+    if not CSV_PATH.is_file():
+        raise FileNotFoundError("CSV file not found.")
+
+    # Read and back up the original CSV content
+    original_content = CSV_PATH.read_bytes()
+
+    # Read CSV records
+    with open(
+        CSV_PATH,
+        "r",
+        newline="",
+        encoding="utf-8-sig"
+    ) as csv_file:
+
+        reader = csv.reader(csv_file)
+        header = next(reader)
+        rows = list(reader)
+
+    # Convert CSV values into database data types
+    def normalise_row(row):
+
+        return (
+            row[0],
+            float(row[1]),
+            row[2] or None,
+            int(row[3]) if row[3] else None,
+            row[4] or None,
+            row[5],
+            float(row[6])
+        )
+
+    # Find the matching CSV record
+    matching_index = None
+
+    for index, row in enumerate(rows):
+
+        if normalise_row(row) == record:
+            matching_index = index
+            break
+
+    if matching_index is None:
+        raise ValueError(
+            "The selected record was not found in CSV."
+        )
+
+    # Remove only one matching record
+    rows.pop(matching_index)
+
+    connection = get_connection()
+    csv_modified = False
+
+    try:
+
+        cursor = connection.cursor()
+
+        # Find the matching database record
+        cursor.execute("""
+            select rowid
+            from study_tracker
+            where date is ?
+              and study_hours is ?
+              and subject is ?
+              and productivity is ?
+              and study_location is ?
+              and study_status is ?
+              and sleep_hours is ?
+            limit 1
+        """, record)
+
+        result = cursor.fetchone()
+
+        if result is None:
+            raise ValueError(
+                "The selected record was not found in SQLite."
+            )
+
+        # Delete only the selected database row
+        cursor.execute("""
+            delete from study_tracker
+            where rowid = ?
+        """, (result[0],))
+
+        # Update the CSV file
+        csv_modified = True
+
+        with open(
+            CSV_PATH,
+            "w",
+            newline="",
+            encoding="utf-8"
+        ) as csv_file:
+
+            writer = csv.writer(csv_file)
+
+            writer.writerow(header)
+            writer.writerows(rows)
+
+        # Permanently save database changes
+        connection.commit()
+
+    except Exception:
+
+        connection.rollback()
+
+        # Restore CSV if deletion failed
+        if csv_modified:
+            CSV_PATH.write_bytes(original_content)
+
+        raise
+
+    finally:
+        connection.close()
+
 # Display the Study Records page
 def show_study_records():
 
@@ -1078,6 +1194,90 @@ def show_study_records():
 
     # Display all records initially
     update_table(records)
+
+    # Delete the selected study record
+    def delete_selected_record():
+
+        selected_items = tree.selection()
+
+        # Check that a record is selected
+        if not selected_items:
+            messagebox.showwarning(
+                "No Selection",
+                "Please select a record to delete."
+            )
+            return
+
+        # Allow only one record at a time
+        if len(selected_items) != 1:
+            messagebox.showwarning(
+                "Multiple Records",
+                "Please select only one record."
+            )
+            return
+
+        # Retrieve selected record values
+        values = tree.item(
+            selected_items[0],
+            "values"
+        )
+
+        # Ask the user to confirm deletion
+        confirmed = messagebox.askyesno(
+            "Confirm Deletion",
+            "Are you sure you want to delete "
+            "this record from both SQLite and CSV?"
+        )
+
+        if not confirmed:
+            return
+
+        try:
+
+            # Convert displayed values to original types
+            record = (
+                values[0],
+                float(values[1]),
+                None if values[2] in ("", "-", "None") else values[2],
+                None if values[3] in ("", "-", "None") else int(values[3]),
+                None if values[4] in ("", "-", "None") else values[4],
+                values[5],
+                float(values[6])
+            )
+
+            # Delete record from both files
+            delete_record_from_storage(record)
+
+        except (ValueError, sqlite3.Error, OSError, csv.Error) as error:
+
+            messagebox.showerror(
+                "Deletion Error",
+                str(error)
+            )
+
+            return
+
+        # Display successful confirmation
+        messagebox.showinfo(
+            "Record Deleted",
+            "The selected record has been successfully "
+            "deleted from SQLite and CSV."
+        )
+
+        # Refresh the Study Records page
+        show_page("Study Records")
+
+    # Delete Record button
+    delete_button = ttk.Button(
+        page_content,
+        text="Delete Selected Record",
+        command=delete_selected_record
+    )
+
+    delete_button.pack(
+        anchor="e",
+        pady=(10, 0)
+    )
 
 # Change the current page
 def show_page(page_name):
