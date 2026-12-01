@@ -1,6 +1,7 @@
 import tkinter as tk
 import pandas as pd
 import sqlite3
+import math
 from tkinter import ttk, messagebox
 from pathlib import Path
 from matplotlib.figure import Figure
@@ -1637,6 +1638,161 @@ def show_page(page_name):
     elif page_name == "Analytics":
         show_analytics()
 
+# Validate a new study record
+def validate_record(
+    date,
+    status,
+    subject,
+    hours,
+    productivity,
+    location,
+    sleep
+):
+
+    # Validate today's date
+    today = datetime.now().strftime("%d-%m-%Y")
+
+    if date != today:
+        raise ValueError("The record must be for today's date.")
+
+    # Validate study status
+    if status not in ["Yes", "No"]:
+        raise ValueError("Study status must be Yes or No.")
+
+    # Validate sleep hours
+    try:
+        sleep = float(sleep)
+
+    except ValueError:
+        raise ValueError("Sleep hours must be a number.")
+
+    if not math.isfinite(sleep) or not 0 <= sleep <= 24:
+        raise ValueError(
+            "Sleep hours must be between 0 and 24."
+        )
+
+    # Validate actual study sessions
+    if status == "Yes":
+
+        # Validate subject
+        if not subject.strip():
+            raise ValueError("Please select a subject.")
+
+        # Validate study hours
+        try:
+            hours = float(hours)
+
+        except ValueError:
+            raise ValueError("Study hours must be a number.")
+
+        if not math.isfinite(hours) or not 0 < hours <= 24:
+            raise ValueError(
+                "Study hours must be greater than 0 "
+                "and no more than 24."
+            )
+
+        # Validate productivity
+        try:
+            productivity = int(productivity)
+
+        except ValueError:
+            raise ValueError(
+                "Please select a productivity rating."
+            )
+
+        if not 1 <= productivity <= 5:
+            raise ValueError(
+                "Productivity must be between 1 and 5."
+            )
+
+        # Validate study location
+        if not location.strip():
+            raise ValueError("Please select a study location.")
+
+    else:
+
+        # Non-study day
+        hours = 0.0
+        subject = None
+        productivity = None
+        location = None
+
+    # Return validated record
+    return (
+        date,
+        hours,
+        subject,
+        productivity,
+        location,
+        status,
+        sleep
+    )
+
+# Check consistency with existing database records
+def validate_daily_consistency(record):
+
+    date, hours, subject, productivity, location, status, sleep = record
+
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    try:
+
+        cursor.execute("""
+            select study_hours,
+                   study_status,
+                   sleep_hours
+            from study_tracker
+            where date = ?
+        """, (date,))
+
+        existing_records = cursor.fetchall()
+
+    finally:
+        connection.close()
+
+    # No existing records for today
+    if not existing_records:
+        return
+
+    # Check study status consistency
+    for existing_hours, existing_status, existing_sleep in existing_records:
+
+        if existing_status != status:
+            raise ValueError(
+                "This date already contains a record "
+                "with a different study status."
+            )
+
+        # Check sleep consistency
+        if not math.isclose(
+            existing_sleep,
+            sleep,
+            rel_tol=0,
+            abs_tol=0.000001
+        ):
+            raise ValueError(
+                f"Today's sleep hours must match "
+                f"the existing value: {existing_sleep}."
+            )
+
+    # Prevent duplicate non-study days
+    if status == "No":
+        raise ValueError(
+            "A non-study record already exists for today."
+        )
+
+    # Calculate total daily study hours
+    total_hours = sum(
+        row[0] for row in existing_records
+    )
+
+    if total_hours + hours > 24:
+        raise ValueError(
+            "Total study hours for one day "
+            "cannot exceed 24 hours."
+        )
+
 # Display the Add Record page
 def show_add_record():
 
@@ -1877,14 +2033,43 @@ def show_add_record():
             datetime.now().strftime("%d-%m-%Y")
         )
 
-    # Temporary save function
+     # Validate the record before saving
     def save_record():
 
+        try:
+            # Retrieve and validate form values
+            record = validate_record(
+                date_var.get(),
+                status_var.get(),
+                subject_var.get(),
+                hours_var.get(),
+                productivity_var.get(),
+                location_var.get(),
+                sleep_var.get()
+            )
+
+            # Check existing database records
+            validate_daily_consistency(record)
+
+        except ValueError as error:
+            messagebox.showwarning(
+                "Invalid Record",
+                str(error)
+            )
+            return
+
+        except (sqlite3.Error, FileNotFoundError) as error:
+            messagebox.showerror(
+                "Database Error",
+                str(error)
+            )
+            return
+
+        # Temporary confirmation
         messagebox.showinfo(
-            "Add Record",
-            "The form is ready. "
-            "Validation and database saving "
-            "will be implemented in the next steps."
+            "Validation Successful",
+            "All validation checks passed. "
+            "The record is ready to be saved."
         )
 
     # Button container
@@ -1913,7 +2098,7 @@ def show_add_record():
         text="Clear Form",
         command=clear_form
     ).pack(side="left")
-
+    
 # Change the current page
 def show_page(page_name):
 
