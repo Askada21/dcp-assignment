@@ -2,14 +2,17 @@ import tkinter as tk
 import pandas as pd
 import sqlite3
 import math
+import csv
+
 from tkinter import ttk, messagebox
 from pathlib import Path
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from datetime import datetime
 
-# Database file location
+# Database and CSV file location
 DB_PATH = Path(__file__).resolve().parent / "study_tracker.db"
+CSV_PATH = Path(__file__).resolve().parent / "data" / "study_tracker.csv"
 
 # Connect to SQLite database
 def get_connection():
@@ -1793,6 +1796,108 @@ def validate_daily_consistency(record):
             "cannot exceed 24 hours."
         )
 
+# Save a validated record to SQLite and CSV
+def save_record_to_storage(record):
+
+    # Check that the CSV file exists
+    if not CSV_PATH.is_file():
+        raise FileNotFoundError(
+            "Study tracker CSV file not found."
+        )
+
+    # Check the CSV column order
+    expected_header = [
+        "date",
+        "study_hours",
+        "subject",
+        "productivity(1-5)",
+        "study_location",
+        "study_status",
+        "sleep_hours"
+    ]
+
+    with open(
+        CSV_PATH,
+        "r",
+        newline="",
+        encoding="utf-8-sig"
+    ) as csv_file:
+
+        reader = csv.reader(csv_file)
+        header = next(reader, [])
+
+        if header != expected_header:
+            raise ValueError(
+                "CSV column names or order do not match."
+            )
+
+    # Remember the original CSV file size
+    original_size = CSV_PATH.stat().st_size
+
+    # Connect to SQLite
+    connection = get_connection()
+
+    csv_modified = False
+
+    try:
+
+        cursor = connection.cursor()
+
+        # Insert the record into SQLite
+        cursor.execute("""
+            insert into study_tracker (
+                date,
+                study_hours,
+                subject,
+                productivity,
+                study_location,
+                study_status,
+                sleep_hours
+            )
+            values (?, ?, ?, ?, ?, ?, ?)
+        """, record)
+
+        # Append the record to the CSV file
+        with open(
+            CSV_PATH,
+            "a+",
+            newline="",
+            encoding="utf-8"
+        ) as csv_file:
+
+            csv_modified = True
+
+            # Ensure the new record starts on a new line
+            if original_size > 0:
+
+                with open(CSV_PATH, "rb") as binary_file:
+                    binary_file.seek(-1, 2)
+                    last_character = binary_file.read(1)
+
+                if last_character not in (b"\n", b"\r"):
+                    csv_file.write("\n")
+
+            writer = csv.writer(csv_file)
+            writer.writerow(record)
+
+        # Permanently save database changes
+        connection.commit()
+
+    except Exception:
+
+        # Cancel database changes
+        connection.rollback()
+
+        # Restore CSV if saving failed
+        if csv_modified:
+            with open(CSV_PATH, "r+b") as csv_file:
+                csv_file.truncate(original_size)
+
+        raise
+
+    finally:
+        connection.close()
+
 # Display the Add Record page
 def show_add_record():
 
@@ -2033,11 +2138,12 @@ def show_add_record():
             datetime.now().strftime("%d-%m-%Y")
         )
 
-     # Validate the record before saving
+    # Validate and permanently save the record
     def save_record():
 
         try:
-            # Retrieve and validate form values
+
+            # Validate form values
             record = validate_record(
                 date_var.get(),
                 status_var.get(),
@@ -2048,29 +2154,39 @@ def show_add_record():
                 sleep_var.get()
             )
 
-            # Check existing database records
+            # Check daily consistency
             validate_daily_consistency(record)
 
+            # Save to SQLite and CSV
+            save_record_to_storage(record)
+
         except ValueError as error:
+
             messagebox.showwarning(
                 "Invalid Record",
                 str(error)
             )
+
             return
 
-        except (sqlite3.Error, FileNotFoundError) as error:
+        except (sqlite3.Error, OSError, csv.Error) as error:
+
             messagebox.showerror(
-                "Database Error",
+                "Saving Error",
                 str(error)
             )
+
             return
 
-        # Temporary confirmation
+        # Display successful confirmation
         messagebox.showinfo(
-            "Validation Successful",
-            "All validation checks passed. "
-            "The record is ready to be saved."
+            "Record Saved",
+            "The record has been successfully saved "
+            "to SQLite and CSV."
         )
+
+        # Clear form after successful saving
+        clear_form()
 
     # Button container
     button_frame = tk.Frame(
@@ -2098,7 +2214,7 @@ def show_add_record():
         text="Clear Form",
         command=clear_form
     ).pack(side="left")
-    
+
 # Change the current page
 def show_page(page_name):
 
