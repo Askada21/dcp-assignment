@@ -18,6 +18,7 @@ All observations are based on my own daily activities. No downloaded, scraped, A
 
 # Application
 
+
 The supplied screenshots show the five pages of the Tkinter application. They supplement the data collection evidence below.
 
 ## Dashboard
@@ -40,7 +41,7 @@ A predefined query compares total study hours by subject and displays its result
 
 ## Analytics
 
-The Analytics page shows the study-hours-by-subject chart and its statistical summary. Users can select from eight analyses.
+The Analytics page shows average productivity by study location and its statistical summary. Users can select from eight analyses.
 
 ![Analytics chart and summary](images/gui/analytics.png)
 
@@ -286,3 +287,5 @@ This project brought together several practical skills:
 - Building a Tkinter interface that reads and updates both CSV and SQLite.
 - Interpreting correlations cautiously and reporting small or unequal sample sizes.
 - Using Git history and genuine photos to document the collection process, including being clear about gaps in same-day commits.
+
+[![Watch on YouTube](https://img.shields.io/badge/Watch_on_YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/hDtat0rqWig)
