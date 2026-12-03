@@ -18,6 +18,11 @@ All observations are based on my own daily activities. No downloaded, scraped, A
 
 # Application
 
+## Video Demonstration
+
+Watch the video demonstration to explore the main features and functionality of the Personal Study Tracker.
+
+[![Watch on YouTube](https://img.shields.io/badge/Watch_on_YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/hDtat0rqWig)
 
 The supplied screenshots show the five pages of the Tkinter application. They supplement the data collection evidence below.
 
@@ -288,4 +293,3 @@ This project brought together several practical skills:
 - Interpreting correlations cautiously and reporting small or unequal sample sizes.
 - Using Git history and genuine photos to document the collection process, including being clear about gaps in same-day commits.
 
-[![Watch on YouTube](https://img.shields.io/badge/Watch_on_YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/hDtat0rqWig)
