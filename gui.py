@@ -15,6 +15,7 @@ DB_PATH = Path(__file__).resolve().parent / "study_tracker.db"
 CSV_PATH = Path(__file__).resolve().parent / "data" / "study_tracker.csv"
 
 # Connect to SQLite database
+# Open the existing SQLite database used by all GUI pages.
 def get_connection():
     if not DB_PATH.is_file():
         raise FileNotFoundError("Study tracker database not found.")
@@ -93,6 +94,7 @@ nav_buttons = {}
 
 
 # Retrieve dashboard statistics from SQLite
+# Dashboard data: run SQL queries and return totals and averages in a dictionary.
 def get_dashboard_statistics():
     connection = get_connection()
     cursor = connection.cursor()
@@ -138,6 +140,7 @@ def get_dashboard_statistics():
 
 
 # Create a dashboard statistics card
+# Dashboard display: build one KPI (Key Performance Indicator) card with a title and value.
 def create_kpi_card(parent, title, value, row, column):
     card = tk.Frame(
         parent,
@@ -175,6 +178,7 @@ def create_kpi_card(parent, title, value, row, column):
     value_label.pack(anchor="w", pady=(10, 0))
 
 # Retrieve total study hours by subject
+# Dashboard chart data: use SQL to calculate total study hours for each subject.
 def get_subject_hours():
     connection = get_connection()
     cursor = connection.cursor()
@@ -194,6 +198,7 @@ def get_subject_hours():
         connection.close()
 
 # Create a chart inside the dashboard
+# Dashboard chart: draw subject totals with Matplotlib and embed the figure in Tkinter.
 def create_dashboard_chart(parent):
 
     try:
@@ -285,6 +290,7 @@ def create_dashboard_chart(parent):
     )
 
 # Display dashboard content
+# Dashboard page: read database statistics, create six KPI cards, and display the subject-hours chart.
 def show_dashboard():
     try:
         stats = get_dashboard_statistics()
@@ -419,6 +425,7 @@ SQL_QUERIES = {
 }
 
 # Execute the selected SQL query
+# SQL Queries data: run a predefined SQL report and return its column names and result rows.
 def execute_sql_query(query_name):
 
     query = SQL_QUERIES[query_name]
@@ -444,6 +451,7 @@ def execute_sql_query(query_name):
         connection.close()
 
 # Display the SQL Queries page
+# SQL Queries page: let the user select a predefined report and display its results in a table.
 def show_sql_queries():
 
     # Page subtitle
@@ -530,6 +538,7 @@ def show_sql_queries():
     )
 
     # Run selected query
+    # Run Query button callback: retrieve the selected report and replace the table contents.
     def run_query():
 
         query_name = query_var.get()
@@ -646,6 +655,7 @@ def show_sql_queries():
     table_frame.grid_columnconfigure(0, weight=1)
 
 # Change the current page
+# Earlier navigation definition: a later show_page() definition below replaces this version before the event loop starts.
 def show_page(page_name):
     page_title.config(text=page_name)
 
@@ -666,6 +676,7 @@ def show_page(page_name):
 
 
 # Create sidebar navigation buttons
+# Navigation: connect a sidebar click to show_page() for the selected page.
 def create_nav_button(text):
     button = tk.Label(
         sidebar,
@@ -731,6 +742,7 @@ footer = tk.Label(
 footer.pack(side="bottom", pady=20)
 
 # Retrieve study records with optional filters
+# Study Records data: retrieve SQLite rows using optional subject, location, and date filters.
 def get_study_records(subject="All", location="All", date=""):
 
     connection = get_connection()
@@ -781,6 +793,7 @@ def get_study_records(subject="All", location="All", date=""):
         connection.close()
 
 # Delete a selected record from SQLite and CSV
+# Study Records storage: delete one matching record from SQLite and CSV, attempting recovery on failure.
 def delete_record_from_storage(record):
 
     if not CSV_PATH.is_file():
@@ -897,6 +910,7 @@ def delete_record_from_storage(record):
         connection.close()
 
 # Display the Study Records page
+# Study Records page: display database records in a table with search filters and a delete control.
 def show_study_records():
 
     try:
@@ -1063,6 +1077,7 @@ def show_study_records():
     tree.column("sleep_hours", width=90, anchor="center")
 
     # Update the records displayed in the table
+    # Study Records display: replace table rows with the supplied records and update the record count.
     def update_table(new_records):
 
         # Remove existing rows
@@ -1085,6 +1100,7 @@ def show_study_records():
         )
 
     # Apply selected filters
+    # Search callback: validate the date, retrieve matching database records, and refresh the table.
     def apply_filters():
 
         subject = subject_var.get()
@@ -1117,6 +1133,7 @@ def show_study_records():
             messagebox.showerror("Database Error", str(error))
 
     # Reset all filters
+    # Reset callback: clear the selected filters and display all records again.
     def reset_filters():
 
         subject_var.set("All")
@@ -1193,6 +1210,7 @@ def show_study_records():
     update_table(records)
 
     # Delete the selected study record
+    # Delete callback: confirm the selection, remove it from both storage files, and refresh this page.
     def delete_selected_record():
 
         selected_items = tree.selection()
@@ -1277,6 +1295,7 @@ def show_study_records():
     )
 
 # Change the current page
+# Earlier navigation definition: a later show_page() definition below replaces this version before the event loop starts.
 def show_page(page_name):
 
     page_title.config(text=page_name)
@@ -1305,6 +1324,7 @@ def show_page(page_name):
         show_sql_queries()
 
 # Load and prepare data for analytics
+# Analytics data: load SQLite records into Pandas DataFrames for all records, study sessions, and daily summaries.
 def load_analytics_data():
 
     connection = get_connection()
@@ -1351,6 +1371,7 @@ ANALYSIS_OPTIONS = [
 ]
 
 # Generate the selected analysis
+# Analytics calculation: use DataFrames to build the selected Matplotlib chart and its written summary.
 def generate_analysis(analysis_name):
 
     df, study_df, daily_df = load_analytics_data()
@@ -1651,6 +1672,7 @@ def generate_analysis(analysis_name):
     return figure, summary
 
 # Display the Analytics page
+# Analytics page: provide an analysis selector, an embedded chart, and a statistical summary.
 def show_analytics():
 
     # Page subtitle
@@ -1753,6 +1775,7 @@ def show_analytics():
     )
 
     # Display the selected analysis
+    # Generate Chart callback: calculate the selected analysis and replace the chart and summary in the GUI.
     def display_analysis():
 
         try:
@@ -1807,6 +1830,7 @@ def show_analytics():
     display_analysis()
 
 # Change the current page
+# Earlier navigation definition: a later show_page() definition below replaces this version before the event loop starts.
 def show_page(page_name):
 
     page_title.config(text=page_name)
@@ -1838,6 +1862,7 @@ def show_page(page_name):
         show_analytics()
 
 # Validate a new study record
+# Add Record validation: check today's form inputs and return a record with the correct Python data types.
 def validate_record(
     date,
     status,
@@ -1928,6 +1953,7 @@ def validate_record(
     )
 
 # Check consistency with existing database records
+# Add Record validation: compare with today's existing records to keep sleep, status, and total hours consistent.
 def validate_daily_consistency(record):
 
     date, hours, subject, productivity, location, status, sleep = record
@@ -1993,6 +2019,7 @@ def validate_daily_consistency(record):
         )
 
 # Save a validated record to SQLite and CSV
+# Add Record storage: insert into SQLite and append to CSV, attempting to undo both changes if saving fails.
 def save_record_to_storage(record):
 
     # Check that the CSV file exists
@@ -2095,6 +2122,7 @@ def save_record_to_storage(record):
         connection.close()
 
 # Display the Add Record page
+# Add Record page: display today's entry form and connect its controls to validation and saving.
 def show_add_record():
 
     # Page subtitle
@@ -2292,6 +2320,7 @@ def show_add_record():
     )
 
     # Enable or disable study-related fields
+    # Add Record interaction: disable study fields for a non-study day and enable them for a study session.
     def update_form(*args):
 
         if status_var.get() == "No":
@@ -2320,6 +2349,7 @@ def show_add_record():
     status_var.trace_add("write", update_form)
 
     # Clear all form fields
+    # Clear Form callback: reset the input fields and restore today's date.
     def clear_form():
 
         status_var.set("Yes")
@@ -2335,6 +2365,7 @@ def show_add_record():
 
     
         # Validate and permanently save the record
+    # Save Record callback: validate inputs, check daily consistency, save to SQLite and CSV, then open the Dashboard.
     def save_record():
 
         try:
@@ -2412,6 +2443,7 @@ def show_add_record():
     ).pack(side="left")
 
 # Change the current page
+# Page navigation: clear the previous widgets and display the selected page; this final definition is used by the running GUI.
 def show_page(page_name):
 
     page_title.config(text=page_name)
