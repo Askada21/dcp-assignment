@@ -151,13 +151,7 @@ These findings use the current CSV and its SQLite table, checked on **1 December
 
 Daily study hours are the sum of sessions on each date. Daily productivity is the unweighted mean of that day's session ratings. Sleep is counted once per date; the repeated values are consistent in this dataset. Correlations use paired non-missing daily values. The saved charts use these same analysis definitions.
 
-## 1. Sleep duration and productivity
-
-Across **42 study days** with both measurements, the correlation between previous-night sleep and average daily productivity is **r = -0.104**. This indicates a very weak negative linear association: these observations show little evidence of a linear relationship between more sleep and higher productivity. Non-study days have no productivity rating and are excluded from this calculation.
-
-![Sleep duration versus average daily productivity](charts/sleep_vs_productivity.png)
-
-## 2. Study time by subject
+## 1. Study time by subject
 
 **Math received the most time: 28.33 hours across 16 sessions**, followed closely by Database at 27.38 hours across 17 sessions. These are totals for the recorded period, rather than a measure of how difficult a subject is.
 
@@ -172,7 +166,7 @@ Across **42 study days** with both measurements, the correlation between previou
 
 ![Total study hours by subject](charts/study_hours_by_subject.png)
 
-## 3. Study location and productivity
+## 2. Study location and productivity
 
 The Study Room has the highest average rating, **5.00/5**, but this comes from **only one session**. Library averages **4.11/5** across 9 sessions, compared with **4.06/5** at Home across 51 sessions. The Home and Library averages are close; these data do not establish that one location improves productivity.
 
@@ -184,19 +178,37 @@ The Study Room has the highest average rating, **5.00/5**, but this comes from *
 
 ![Average productivity by location](charts/productivity_by_location.png)
 
-## 4. Average sleep duration
+## 3. How does my study time change over time?
 
-Average sleep is **7.93 hours per night** (about 7 hours 56 minutes), based on **46 recorded nights**, each counted once. Recorded sleep ranges from **2.72 to 12.18 hours**. Counting every session as a separate night would give more weight to days with multiple sessions, so daily aggregation is used instead.
+The line chart shows total study hours for each of the **46 recorded days**, adding together sessions on the same date. Daily study time varies from **0 to 4.55 hours**, with an average of **1.94 hours per recorded day**, including non-study days. The highest totals occur on **21 October and 30 November 2026**, both with **4.55 hours** of studying.
 
-![Daily sleep distribution](charts/daily_sleep_distribution.png)
+There are **four recorded non-study days**: 24 and 29 October, and 15 and 16 November. The chart shows considerable day-to-day variation rather than a steady increase or decrease. 
 
-## 5. Sleep duration and daily study hours
+![Daily study hours over time](charts/daily_study_hours.png)
+
+## 4. How long do my study sessions usually last?
+
+The histogram groups the durations of **61 individual study sessions** into intervals. Taller bars represent intervals containing more sessions. Non-study days are excluded because they are not study sessions.
+
+The average session lasts **1.47 hours** (about 1 hour 28 minutes), and the median is **1.32 hours** (about 1 hour 19 minutes). **33 of the 61 sessions** last between **1 and 2 hours**, inclusive. The shortest session is **0.10 hours** (6 minutes), and the longest is **4.45 hours** (4 hours 27 minutes).
+
+Only **three sessions exceed 3 hours**. These longer sessions produce a tail on the right of the distribution and raise the mean above the median. Overall, sessions of around one to two hours are more common than very long sessions.
+
+![Study session duration distribution](charts/study_duration_distribution.png)
+
+## 5. Sleep duration and productivity
+
+Across **42 study days** with both measurements, the correlation between previous-night sleep and average daily productivity is **r = -0.104**. This indicates a very weak negative linear association: these observations show little evidence of a linear relationship between more sleep and higher productivity. Non-study days have no productivity rating and are excluded from this calculation.
+
+![Sleep duration versus average daily productivity](charts/sleep_vs_productivity.png)
+
+## 6. Sleep duration and daily study hours
 
 Across **46 recorded days**, including the four non-study days, the correlation between sleep and total daily study time is **r = 0.232**. This is a weak positive linear association. More sleep is associated with slightly more study time in these observations, but it does not reliably predict how much studying occurs.
 
 ![Sleep versus daily study hours](charts/sleep_vs_study_hours.png)
 
-## 6. Study patterns by weekday
+## 7. Study patterns by weekday
 
 Wednesday has the highest mean daily study time, **2.60 hours** across 6 recorded Wednesdays. Tuesday has the lowest, **0.90 hours** across 6 recorded Tuesdays. These averages include recorded non-study days, and each date has equal weight.
 
@@ -212,23 +224,11 @@ Wednesday has the highest mean daily study time, **2.60 hours** across 6 recorde
 
 ![Average study hours by weekday](charts/weekly_study_patterns.png)
 
-## 7. How does my study time change over time?
+## 8. Average sleep duration
 
-The line chart shows total study hours for each of the **46 recorded days**, adding together sessions on the same date. Daily study time varies from **0 to 4.55 hours**, with an average of **1.94 hours per recorded day**, including non-study days. The highest totals occur on **21 October and 30 November 2026**, both with **4.55 hours** of studying.
+Average sleep is **7.93 hours per night** (about 7 hours 56 minutes), based on **46 recorded nights**, each counted once. Recorded sleep ranges from **2.72 to 12.18 hours**. Counting every session as a separate night would give more weight to days with multiple sessions, so daily aggregation is used instead.
 
-There are **four recorded non-study days**: 24 and 29 October, and 15 and 16 November. The chart shows considerable day-to-day variation rather than a steady increase or decrease. 
-
-![Daily study hours over time](charts/daily_study_hours.png)
-
-## 8. How long do my study sessions usually last?
-
-The histogram groups the durations of **61 individual study sessions** into intervals. Taller bars represent intervals containing more sessions. Non-study days are excluded because they are not study sessions.
-
-The average session lasts **1.47 hours** (about 1 hour 28 minutes), and the median is **1.32 hours** (about 1 hour 19 minutes). **33 of the 61 sessions** last between **1 and 2 hours**, inclusive. The shortest session is **0.10 hours** (6 minutes), and the longest is **4.45 hours** (4 hours 27 minutes).
-
-Only **three sessions exceed 3 hours**. These longer sessions produce a tail on the right of the distribution and raise the mean above the median. Overall, sessions of around one to two hours are more common than very long sessions.
-
-![Study session duration distribution](charts/study_duration_distribution.png)
+![Daily sleep distribution](charts/daily_sleep_distribution.png)
 
 # Data collection evidence
 
