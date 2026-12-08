@@ -40,11 +40,14 @@ df = df.sort_values("date")
 study_df = df[df["study_status"] == "Yes"].copy()
 
 # Create a daily DataFrame
+# Group by date, add study hours, and average sleep/productivity.
 daily_df = df.groupby("date").agg(
     study_hours=("study_hours", "sum"),
     sleep_hours=("sleep_hours", "mean"),
     productivity=("productivity", "mean")
-).reset_index()
+)
+# Turn the grouped date index back into a normal DataFrame column.
+daily_df = daily_df.reset_index()
 
 print("\nStudy sessions:")
 print(study_df.head())

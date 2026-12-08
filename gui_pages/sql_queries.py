@@ -1,9 +1,8 @@
-"""SQL QUERIES: six report definitions, execution, and results table.
+# SQL QUERIES: six report definitions, execution, and results table.
 
-Where are reports calculated? -> SQL_QUERIES contains the SQL statements
-How does Python run SQL? -> execute_sql_query()
-Where is the Run Query button? -> show_sql_queries(), nested run_query()
-"""
+# Where are reports calculated? -> SQL_QUERIES contains the SQL statements
+# How does Python run SQL? -> execute_sql_query()
+# Where is the Run Query button? -> show_sql_queries(), nested run_query()
 import sqlite3
 import tkinter as tk
 from tkinter import messagebox, ttk
@@ -72,14 +71,16 @@ SQL_QUERIES = {
 # ====================================================================
 
 def execute_sql_query(query_name):
-    """Run the chosen predefined report and return its column names and rows."""
+    # Run the chosen predefined report and return its column names and rows.
     query = SQL_QUERIES[query_name]
     connection = get_connection()
     cursor = connection.cursor()
     try:
         cursor.execute(query)
         # Retrieve column names
-        columns = [description[0] for description in cursor.description]
+        columns = []
+        for description in cursor.description:
+            columns.append(description[0])
         # Retrieve query results
         records = cursor.fetchall()
         return columns, records

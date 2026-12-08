@@ -1,10 +1,9 @@
-"""DASHBOARD: SQL statistics, KPI cards, and subject-hours chart.
+# DASHBOARD: SQL statistics, KPI cards, and subject-hours chart.
 
-Where does a card's value come from? -> get_dashboard_statistics()
-Where are hours per subject calculated? -> get_subject_hours()
-Where are cards and charts drawn? -> create_kpi_card(), create_dashboard_chart()
-Where is the page assembled? -> show_dashboard()
-"""
+# Where does a card's value come from? -> get_dashboard_statistics()
+# Where are hours per subject calculated? -> get_subject_hours()
+# Where are cards and charts drawn? -> create_kpi_card(), create_dashboard_chart()
+# Where is the page assembled? -> show_dashboard()
 import sqlite3
 import tkinter as tk
 from tkinter import messagebox
@@ -14,27 +13,35 @@ from .storage import get_connection
 
 
 # ====================================================================
-# 1. DATA — SQL calculates values; no Tkinter here
+# 1. DATA — get values from SQLite
 # ====================================================================
 
 def get_dashboard_statistics():
-    """SQL calculates the six values displayed on the Dashboard."""
+    # SQL calculates the six values displayed on the Dashboard.
     connection = get_connection()
     cursor = connection.cursor()
     try:
+        # One result row: total records, study hours, and average productivity.
         cursor.execute("""
-            select
-                count(*),
-                sum(study_hours),
-                count(case when study_status = 'Yes' then 1 end),
-                avg(productivity),
-                count(distinct case
-                    when study_status = 'Yes' then date
-                end)
+            select count(*), sum(study_hours), avg(productivity)
             from study_tracker
         """)
-        statistics = cursor.fetchone()
-        # Calculate average sleep per unique date
+        totals = cursor.fetchone()
+        total_records = totals[0]
+        total_hours = totals[1]
+        average_productivity = totals[2]
+
+        # Count session rows and unique study dates separately from all records.
+        cursor.execute("""
+            select count(*), count(distinct date)
+            from study_tracker
+            where study_status = 'Yes'
+        """)
+        study_counts = cursor.fetchone()
+        study_sessions = study_counts[0]
+        study_days = study_counts[1]
+
+        # First get one sleep value per date, then average the recorded nights.
         cursor.execute("""
             select avg(daily_sleep)
             from (
@@ -43,21 +50,26 @@ def get_dashboard_statistics():
                 group by date
             )
         """)
-        average_sleep = cursor.fetchone()[0]
-        return {
-            "total_records": statistics[0],
-            "total_hours": statistics[1] or 0,
-            "study_sessions": statistics[2],
-            "average_productivity": statistics[3] or 0,
-            "study_days": statistics[4],
-            "average_sleep": average_sleep or 0
-        }
+        sleep_result = cursor.fetchone()
+        average_sleep = sleep_result[0]
+
+        # SUM and AVG can return None when there are no values to calculate.
+        if total_hours is None:
+            total_hours = 0
+        if average_productivity is None:
+            average_productivity = 0
+        if average_sleep is None:
+            average_sleep = 0
+
+        # Return six values in the same order used by show_dashboard().
+        return (total_records, total_hours, study_sessions,
+                average_productivity, study_days, average_sleep)
     finally:
         connection.close()
 
 
 def get_subject_hours():
-    """SQL groups study sessions by subject and adds their study hours."""
+    # SQL groups study sessions by subject and adds their study hours.
     connection = get_connection()
     cursor = connection.cursor()
     try:
@@ -74,11 +86,11 @@ def get_subject_hours():
 
 
 # ====================================================================
-# 2. DISPLAY — cards and chart
+# 2. DISPLAY — create cards and draw the chart
 # ====================================================================
 
 def create_kpi_card(parent, title, value, row, column):
-    """Create one statistics card: title above, large value below."""
+    # Create one statistics card: title above, large value below.
     card = tk.Frame(parent, bg="white", padx=20, pady=20)
     card.grid(row=row, column=column, padx=8, pady=8, sticky="nsew")
     title_label = tk.Label(card, text=title, font=("Arial", 12), bg="white", fg="#64748B")
@@ -88,7 +100,7 @@ def create_kpi_card(parent, title, value, row, column):
 
 
 def create_dashboard_chart(parent):
-    """Display total hours by subject as a horizontal bar chart."""
+    # Display total hours by subject as a horizontal bar chart.
     try:
         results = get_subject_hours()
     except (sqlite3.Error, FileNotFoundError) as error:
@@ -98,8 +110,11 @@ def create_dashboard_chart(parent):
         tk.Label(parent, text="No study data available.", bg="#F5F7FB").pack()
         return
     # Separate subjects and study hours
-    subjects = [row[0] for row in results]
-    hours = [row[1] for row in results]
+    subjects = []
+    hours = []
+    for row in results:
+        subjects.append(row[0])
+        hours.append(row[1])
     # Create chart container
     chart_frame = tk.Frame(parent, bg="white")
     chart_frame.pack(fill="both", expand=True, padx=8, pady=(15, 0))
@@ -114,7 +129,12 @@ def create_dashboard_chart(parent):
     ax.invert_yaxis()
     # Display values next to the bars
     ax.bar_label(bars, fmt="%.2f", padding=5, fontsize=9)
-    ax.set_xlim(0, max(hours) * 1.2 if max(hours) > 0 else 1)
+    maximum_hours = max(hours)
+    if maximum_hours > 0:
+        axis_end = maximum_hours * 1.2
+    else:
+        axis_end = 1
+    ax.set_xlim(0, axis_end)
     ax.grid(axis="x", alpha=0.2)
     ax.set_axisbelow(True)
     # Remove unnecessary borders
@@ -128,13 +148,15 @@ def create_dashboard_chart(parent):
 
 
 # ====================================================================
-# 3. PAGE — assemble the visible Dashboard
+# 3. PAGE — put everything together
 # ====================================================================
 
 def show_dashboard(page_content):
-    """Build the Dashboard: read SQL statistics, create cards, and draw the chart."""
+    # Build the Dashboard: read SQL statistics, create cards, and draw the chart.
     try:
-        stats = get_dashboard_statistics()
+        # Receive the six results in the order returned by the function.
+        (total_records, total_hours, study_sessions,
+         average_productivity, study_days, average_sleep) = get_dashboard_statistics()
     except (sqlite3.Error, FileNotFoundError) as error:
         messagebox.showerror("Database Error", str(error))
         return
@@ -145,16 +167,16 @@ def show_dashboard(page_content):
     # Configure three equally sized columns
     for column in range(3):
         cards_frame.grid_columnconfigure(column, weight=1)
-    create_kpi_card(cards_frame, "Total Study Hours", f"{stats['total_hours']:.2f} h", 0, 0)
-    create_kpi_card(cards_frame, "Study Sessions", stats["study_sessions"], 0, 1)
+    create_kpi_card(cards_frame, "Total Study Hours", f"{total_hours:.2f} h", 0, 0)
+    create_kpi_card(cards_frame, "Study Sessions", study_sessions, 0, 1)
     create_kpi_card(
         cards_frame,
         "Average Productivity",
-        f"{stats['average_productivity']:.2f}/5",
+        f"{average_productivity:.2f}/5",
         0, 2
     )
-    create_kpi_card(cards_frame, "Total Records", stats["total_records"], 1, 0)
-    create_kpi_card(cards_frame, "Study Days", stats["study_days"], 1, 1)
-    create_kpi_card(cards_frame, "Average Daily Sleep", f"{stats['average_sleep']:.2f} h", 1, 2)
+    create_kpi_card(cards_frame, "Total Records", total_records, 1, 0)
+    create_kpi_card(cards_frame, "Study Days", study_days, 1, 1)
+    create_kpi_card(cards_frame, "Average Daily Sleep", f"{average_sleep:.2f} h", 1, 2)
     # Display the dashboard chart
     create_dashboard_chart(page_content)

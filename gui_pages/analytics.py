@@ -1,10 +1,9 @@
-"""ANALYTICS: Pandas DataFrames, eight analyses, and charts.
+# ANALYTICS: Pandas DataFrames, eight analyses, and charts.
 
-Where are DataFrames created? -> load_analytics_data()
-Where are groupby/sum/mean/correlation calculated? -> generate_analysis()
-Where is each chart drawn? -> the numbered branches in generate_analysis()
-Where are the dropdown and chart area created? -> show_analytics()
-"""
+# Where are DataFrames created? -> load_analytics_data()
+# Where are groupby/sum/mean/correlation calculated? -> generate_analysis()
+# Where is each chart drawn? -> the numbered branches in generate_analysis()
+# Where are the dropdown and chart area created? -> show_analytics()
 import sqlite3
 import tkinter as tk
 from tkinter import messagebox, ttk
@@ -32,7 +31,7 @@ ANALYSIS_OPTIONS = [
 # ====================================================================
 
 def load_analytics_data():
-    """Create all-record, study-session, and daily-summary Pandas DataFrames."""
+    # Create all-record, study-session, and daily-summary Pandas DataFrames.
     connection = get_connection()
     try:
         df = pd.read_sql_query("select * from study_tracker", connection)
@@ -43,11 +42,14 @@ def load_analytics_data():
     # Keep only actual study sessions
     study_df = df[df["study_status"] == "Yes"].copy()
     # Group records by date
+    # Group by date, add study hours, and average sleep/productivity.
     daily_df = df.groupby("date").agg(
         study_hours=("study_hours", "sum"),
         sleep_hours=("sleep_hours", "mean"),
         productivity=("productivity", "mean")
-    ).reset_index()
+    )
+    # Turn the grouped date index back into a normal DataFrame column.
+    daily_df = daily_df.reset_index()
     return df, study_df, daily_df
 
 
@@ -56,7 +58,7 @@ def load_analytics_data():
 # ====================================================================
 
 def generate_analysis(analysis_name):
-    """Choose one of eight analyses and return its chart and written statistics."""
+    # Choose one of eight analyses and return its chart and written statistics.
     df, study_df, daily_df = load_analytics_data()
     figure = Figure(figsize=(8, 3.5), dpi=100, facecolor="white")
     ax = figure.add_subplot(111)
@@ -78,7 +80,8 @@ def generate_analysis(analysis_name):
         return figure, "No study sessions available."
     # 1. Study Hours by Subject
     if analysis_name == "Study Hours by Subject":
-        result = study_df.groupby("subject")["study_hours"].sum().sort_values(ascending=False)
+        result = study_df.groupby("subject")["study_hours"].sum()
+        result = result.sort_values(ascending=False)
         ax.barh(result.index, result.values, color=chart_color)
         ax.invert_yaxis()
         ax.set_xlabel("Study Hours")
@@ -89,7 +92,8 @@ def generate_analysis(analysis_name):
         )
     # 2. Productivity by Location
     elif analysis_name == "Productivity by Location":
-        result = study_df.groupby("study_location")["productivity"].mean().sort_values(ascending=False)
+        result = study_df.groupby("study_location")["productivity"].mean()
+        result = result.sort_values(ascending=False)
         counts = study_df.groupby("study_location").size()
         ax.bar(result.index, result.values, color=chart_color)
         ax.set_ylabel("Average Productivity")
@@ -133,7 +137,10 @@ def generate_analysis(analysis_name):
         ax.scatter(result["sleep_hours"], result["productivity"], color=chart_color, alpha=0.7)
         ax.set_xlabel("Sleep Hours")
         ax.set_ylabel("Average Daily Productivity")
-        correlation_text = (f"{correlation:.3f}" if pd.notna(correlation) else "Not available")
+        if pd.notna(correlation):
+            correlation_text = f"{correlation:.3f}"
+        else:
+            correlation_text = "Not available"
         summary = (
             f"Pearson correlation: {correlation_text}\n"
             f"Recorded study days: {len(result)}\n"
@@ -146,7 +153,10 @@ def generate_analysis(analysis_name):
         ax.scatter(result["sleep_hours"], result["study_hours"], color=chart_color, alpha=0.7)
         ax.set_xlabel("Sleep Hours")
         ax.set_ylabel("Daily Study Hours")
-        correlation_text = (f"{correlation:.3f}" if pd.notna(correlation) else "Not available")
+        if pd.notna(correlation):
+            correlation_text = f"{correlation:.3f}"
+        else:
+            correlation_text = "Not available"
         summary = (
             f"Pearson correlation: {correlation_text}\n"
             f"Recorded days: {len(result)}\n"
@@ -156,7 +166,8 @@ def generate_analysis(analysis_name):
     elif analysis_name == "Weekly Study Patterns":
         daily_df["weekday"] = daily_df["date"].dt.day_name()
         weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-        result = daily_df.groupby("weekday")["study_hours"].mean().reindex(weekdays)
+        result = daily_df.groupby("weekday")["study_hours"].mean()
+        result = result.reindex(weekdays)
         ax.bar(result.index, result.values, color=chart_color)
         ax.tick_params(axis="x", rotation=30)
         ax.set_ylabel("Average Study Hours")
@@ -195,7 +206,7 @@ def generate_analysis(analysis_name):
 
 def show_analytics(page_content):
     # Analysis selection container
-    """Build the Analytics dropdown, Generate Chart button, chart, and summary."""
+    # Build the Analytics dropdown, Generate Chart button, chart, and summary.
     selection_frame = tk.Frame(page_content, bg="white", padx=15, pady=15)
     selection_frame.pack(fill="x", pady=(0, 15))
     # Selection label
@@ -240,6 +251,7 @@ def show_analytics(page_content):
     # Chart container
     chart_frame = tk.Frame(page_content, bg="white")
     chart_frame.pack(fill="both", expand=True)
+    
     # Display the selected analysis
     def display_analysis():
         try:

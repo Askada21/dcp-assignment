@@ -1,4 +1,4 @@
-"""Shared Tkinter display code: tables and embedded charts, no calculations."""
+# Shared Tkinter display code: tables and embedded charts, no calculations.
 import tkinter as tk
 from tkinter import ttk
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
@@ -27,7 +27,12 @@ def fill_table(table, columns, records):
         table.heading(column, text=column)
         table.column(column, width=160, anchor="center")
     for record in records:
-        values = ["-" if value is None else value for value in record]
+        values = []
+        for value in record:
+            if value is None:
+                values.append("-")
+            else:
+                values.append(value)
         table.insert("", "end", values=values)
 
 

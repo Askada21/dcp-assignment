@@ -1,10 +1,9 @@
-"""STUDY RECORDS: SQL retrieval, table, Search, Reset, and Delete.
+# STUDY RECORDS: SQL retrieval, table, Search, Reset, and Delete.
 
-Where do rows come from? -> get_study_records()
-Where are filters and the table created? -> show_study_records()
-What runs when Search/Reset/Delete is clicked? -> nested callback functions
-Where is a record deleted from both files? -> delete_record_from_storage()
-"""
+# Where do rows come from? -> get_study_records()
+# Where are filters and the table created? -> show_study_records()
+# What runs when Search/Reset/Delete is clicked? -> nested callback functions
+# Where is a record deleted from both files? -> delete_record_from_storage()
 import csv
 import sqlite3
 import tkinter as tk
@@ -19,7 +18,7 @@ from .widgets import create_table, fill_table
 # ====================================================================
 
 def get_study_records(subject="All", location="All", date=""):
-    """Build optional SQL filters and return chronologically sorted record tuples."""
+    # Build optional SQL filters and return chronologically sorted record tuples.
     connection = get_connection()
     cursor = connection.cursor()
     try:
@@ -60,7 +59,7 @@ def get_study_records(subject="All", location="All", date=""):
 
 
 def delete_record_from_storage(record):
-    """Delete one matching SQLite/CSV record; restore CSV if saving fails."""
+    # Delete one matching SQLite/CSV record; restore CSV if saving fails.
     if not CSV_PATH.is_file():
         raise FileNotFoundError("CSV file not found.")
     # Read and back up the original CSV content
@@ -72,15 +71,26 @@ def delete_record_from_storage(record):
         rows = list(reader)
     # Convert CSV values into database data types
     def normalise_row(row):
-        return (
-            row[0],
-            float(row[1]),
-            row[2] or None,
-            int(row[3]) if row[3] else None,
-            row[4] or None,
-            row[5],
-            float(row[6]) if row[6] else None
-        )
+        # CSV contains strings. Convert them to match the SQLite record types.
+        date = row[0]
+        hours = float(row[1])
+        subject = row[2]
+        if subject == "":
+            subject = None
+        if row[3] == "":
+            productivity = None
+        else:
+            productivity = int(row[3])
+        location = row[4]
+        if location == "":
+            location = None
+        status = row[5]
+        if row[6] == "":
+            sleep = None
+        else:
+            sleep = float(row[6])
+        return (date, hours, subject, productivity, location, status, sleep)
+
     # Find the matching CSV record
     matching_index = None
     for index, row in enumerate(rows):
@@ -141,8 +151,18 @@ def delete_record_from_storage(record):
 def show_study_records(page_content, on_navigate):
     # DATA: SQLite rows provide both the table and dropdown options.
     records = get_study_records()
-    subjects = sorted({row[2] for row in records if row[2]})
-    locations = sorted({row[4] for row in records if row[4]})
+    # Collect each subject and location once, then sort the dropdown options.
+    subjects = []
+    locations = []
+    for record in records:
+        subject = record[2]
+        location = record[4]
+        if subject and subject not in subjects:
+            subjects.append(subject)
+        if location and location not in locations:
+            locations.append(location)
+    subjects.sort()
+    locations.sort()
     subject_var = tk.StringVar(value="All")
     location_var = tk.StringVar(value="All")
     date_var = tk.StringVar()
@@ -169,7 +189,9 @@ def show_study_records(page_content, on_navigate):
     displayed_records = []
 
     def update_table(rows):
-        displayed_records[:] = rows
+        # Keep the original values for deletion, including None.
+        displayed_records.clear()
+        displayed_records.extend(rows)
         fill_table(table, columns, rows)
         table.column("Subject", width=220, anchor="w")
         counter.config(text=f"Showing {len(rows)} of {len(records)} records")
@@ -215,7 +237,10 @@ def show_study_records(page_content, on_navigate):
     # BUTTON CONNECTIONS: no parentheses after callback names.
     ttk.Button(filters, text="Search", command=apply_filters).grid(row=2, column=0, sticky="w", pady=15)
     ttk.Button(filters, text="Reset Filters", command=reset_filters).grid(row=2, column=1, sticky="w")
-    date_entry.bind("<Return>", lambda event: apply_filters())
+    def search_on_enter(event):
+        apply_filters()
+
+    date_entry.bind("<Return>", search_on_enter)
     ttk.Button(page_content, text="Delete Selected Record",
                command=delete_selected_record).pack(anchor="e", pady=(10, 0))
     update_table(records)

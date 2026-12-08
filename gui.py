@@ -1,8 +1,7 @@
-"""Create the window and switch between pages.
-
-Shared display helpers -> gui_pages/widgets.py
-Database connection   -> gui_pages/storage.py
-"""
+# Create the window and switch between pages.
+#
+# Shared display helpers -> gui_pages/widgets.py
+# Database connection   -> gui_pages/storage.py
 import sqlite3
 import tkinter as tk
 from tkinter import messagebox
@@ -15,7 +14,7 @@ from gui_pages.analytics import show_analytics
 from gui_pages.add_record import show_add_record
 
 def show_page(page_name):
-    """Switch the selected sidebar item and rebuild the requested page."""
+    # Switch the selected sidebar item and rebuild the requested page.
     page_title.config(text=page_name)
     # Update selected navigation button
     for name, button in nav_buttons.items():
@@ -43,7 +42,7 @@ def show_page(page_name):
 
 
 def create_nav_button(text):
-    """Create a sidebar label and bind its mouse events to navigation and colours."""
+    # Create a sidebar label and bind its mouse events to navigation and colours.
     button = tk.Label(
         sidebar,
         text=text,
@@ -59,9 +58,15 @@ def create_nav_button(text):
     # Store the button
     nav_buttons[text] = button
     # Handle mouse clicks
-    button.bind("<Button-1>", lambda event: show_page(text))
+    def on_click(event):
+        show_page(text)
+
+    button.bind("<Button-1>", on_click)
     # Change colour when the mouse enters
-    button.bind("<Enter>", lambda event: button.config(bg="#34557D"))
+    def on_enter(event):
+        button.config(bg="#34557D")
+
+    button.bind("<Enter>", on_enter)
     # Restore colour when the mouse leaves
     def on_leave(event):
         if page_title.cget("text") == text:
@@ -72,7 +77,7 @@ def create_nav_button(text):
 
 
 def main():
-    """Create the main window and sidebar, then start the Tkinter event loop."""
+    # Create the main window and sidebar, then start the Tkinter event loop.
     global root, sidebar, page_title, page_content, nav_buttons
     # Create the main application window
     root = tk.Tk()
