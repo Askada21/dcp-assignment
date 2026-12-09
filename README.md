@@ -301,3 +301,10 @@ This project brought together several practical skills:
 - Interpreting correlations cautiously and reporting small or unequal sample sizes.
 - Using Git history and genuine photos to document the collection process, including being clear about gaps in same-day commits.
 
+# Future Improvements
+
+- **Continue daily data collection:** I plan to record my study sessions, sleep duration and non-study days every day until the end of my second year at university. This will allow me to analyse my habits across the academic year, including teaching weeks, exams and holidays. Missing observations will remain distinct from recorded non-study days.
+
+- **Long-term analysis:** Add weekly and monthly summaries to compare total study hours, average sleep and the number of study and non-study days. Compare patterns across semesters and subjects.
+
+- **Improve the interface design:** Develop a more consistent visual design with clearer navigation, readable fonts, improved spacing and chart colours. Adapt the layout to different window sizes.
