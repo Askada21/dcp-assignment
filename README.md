@@ -308,3 +308,13 @@ This project brought together several practical skills:
 - **Long-term analysis:** Add weekly and monthly summaries to compare total study hours, average sleep and the number of study and non-study days. Compare patterns across semesters and subjects.
 
 - **Improve the interface design:** Develop a more consistent visual design with clearer navigation, readable fonts, improved spacing and chart colours. Adapt the layout to different window sizes.
+
+- **Exam Score Prediction (Machine Learning):** Extend the Personal Study Tracker by creating an additional dataset (`exam_results.csv`) containing assessment dates, subjects, assessment types and actual grades. Integrate this dataset with the existing study records using SQLite and Pandas to investigate the relationship between study habits and academic performance.
+
+  - **Data integration:** Combine study sessions and assessment results based on the subject and preparation period.
+  - **Feature engineering:** Calculate total study hours, average productivity, average sleep duration, number of study days and previous assessment results.
+  - **Predictive modelling:** Implement and compare machine learning regression models, such as Linear Regression and Random Forest, to predict future assessment scores.
+  - **Model evaluation:** Evaluate prediction accuracy using MAE, RMSE and R² once sufficient assessment data has been collected.
+  - **GUI integration:** Introduce an interactive Exam Score Predictor page where users can explore predicted grades based on their study habits.
+
+  The long-term goal is to extend the project from descriptive analytics to predictive analytics, helping me better understand the relationship between my study habits and academic performance. All training data will be based on genuine personal observations and actual assessment results.
