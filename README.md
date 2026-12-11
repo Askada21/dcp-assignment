@@ -24,7 +24,7 @@ Watch the video demonstration to explore the main features and functionality of 
 
 [![Watch on YouTube](https://img.shields.io/badge/Watch_on_YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/hDtat0rqWig)
 
-The supplied screenshots show the five pages of the Tkinter application. They supplement the data collection evidence below.
+The supplied screenshots show the five pages of the Tkinter application. They are interface snapshots captured on 11 December 2026 and may show earlier record counts than the latest dataset. The Findings section and saved analysis charts below use the updated dataset. The screenshots supplement the data collection evidence below.
 
 ## Dashboard
 
@@ -69,7 +69,7 @@ The entry form collects today's study status, subject, study hours, productivity
 
 # Data Dictionary
 
-The original data is stored in `data/study_tracker.csv`. Each row represents one subject-specific study session, or one daily observation when no studying occurred. Numeric CSV values are stored as text and converted when loaded. Dates are stored as text in SQLite and converted to datetime values for analysis.
+The original data is stored in `data/study_tracker.csv`. The current dataset contains **78 records and 7 columns**, checked on 11 December 2026. Each row represents one subject-specific study session, or one daily observation when no studying occurred. Numeric CSV values are stored as text and converted when loaded. Dates are stored as text in SQLite and converted to datetime values for analysis.
 
 | Exact CSV column | Logical type | Units / allowed values | Meaning and measurement method |
 |---|---|---|---|
@@ -150,86 +150,90 @@ Time values on charts, Dashboard cards and result tables are displayed as hours 
 
 # Findings
 
-These findings use the current CSV and its SQLite table, checked on **1 December 2026**. The dataset contains **65 records over 46 recorded days**, from **16 October to 30 November 2026**: **61 study sessions on 42 study days** and **4 non-study days**. Total study time is **89.39 hours**.
+These findings were recalculated on **11 December 2026** from the current `data/study_tracker.csv`, validated using `database.py`. All **78 records** passed validation. The dataset has **7 columns** and covers **57 recorded days**, from **16 October 2026 to 11 December 2026**: **73 study sessions on 52 study days** and **5 non-study days**. Total study time is **116h 02m**.
 
-Daily study hours are the sum of sessions on each date. Daily productivity is the unweighted mean of that day's session ratings. Sleep is counted once per date; the repeated values are consistent in this dataset. Correlations use paired non-missing daily values. The saved charts use these same analysis definitions.
+Daily study hours are the sum of sessions on each date. Daily productivity is the unweighted mean of that day's session ratings. Sleep is counted once per date; repeated supplied values are consistent. Sleep is missing for **11 December 2026**, so sleep statistics use **56 recorded nights**; the missing value is not replaced with zero or estimated. Correlations use paired non-missing daily values. The eight saved charts were regenerated from this same validated dataset. Durations below are rounded to the nearest minute for display; calculations use the original decimal hours.
 
 ## 1. Study time by subject
 
-**Math received the most time: 28.33 hours across 16 sessions**, followed closely by Database at 27.38 hours across 17 sessions. These are totals for the recorded period, rather than a measure of how difficult a subject is.
+**Math received the most time: 28h 20m across 16 sessions**, followed by Database at 27h 23m across 17 sessions. These are totals for the recorded period, rather than a measure of how difficult a subject is.
 
-| Subject | Total hours | Study sessions |
+| Subject | Total study time | Study sessions |
 |---|---|---|
-| Math | 28.33 | 16 |
-| Database | 27.38 | 17 |
-| Data Centric Programming | 13.46 | 12 |
-| Human Centered Design | 8.74 | 9 |
-| Analytics for Decision Making | 7.58 | 4 |
-| Web Development | 3.90 | 3 |
+| Math | 28h 20m | 16 |
+| Database | 27h 23m | 17 |
+| Analytics for Decision Making | 20h 32m | 8 |
+| Data Centric Programming | 20h 32m | 16 |
+| Human Centered Design | 11h 56m | 11 |
+| Web Development | 7h 19m | 5 |
 
 ![Total study hours by subject](charts/study_hours_by_subject.png)
 
 ## 2. Study location and productivity
 
-The Study Room has the highest average rating, **5.00/5**, but this comes from **only one session**. Library averages **4.11/5** across 9 sessions, compared with **4.06/5** at Home across 51 sessions. The Home and Library averages are close; these data do not establish that one location improves productivity.
+The Study Room has the highest average rating, **5.00/5**, but this comes from **only one session**. Library averages **4.00/5** across **10 sessions**, compared with **3.95/5** at Home across **62 sessions**. The Home and Library averages are close, and the sample sizes differ substantially; these data do not establish that one location improves productivity.
 
 | Location | Mean productivity / 5 | Study sessions |
 |---|---|---|
 | Study Room | 5.00 | 1 |
-| Library | 4.11 | 9 |
-| Home | 4.06 | 51 |
+| Library | 4.00 | 10 |
+| Home | 3.95 | 62 |
 
 ![Average productivity by location](charts/productivity_by_location.png)
 
 ## 3. How does my study time change over time?
 
-The line chart shows total study hours for each of the **46 recorded days**, adding together sessions on the same date. Daily study time varies from **0 to 4.55 hours**, with an average of **1.94 hours per recorded day**, including non-study days. The highest totals occur on **21 October and 30 November 2026**, both with **4.55 hours** of studying.
+The line chart shows total study hours for each of the **57 recorded days**, adding together sessions on the same date. Daily study time ranges from **0h 00m to 5h 56m**, with an average of **2h 02m per recorded day**, including non-study days. The highest total occurs on **5 December 2026**, with **5h 56m** of studying.
 
-There are **four recorded non-study days**: 24 and 29 October, and 15 and 16 November. The chart shows considerable day-to-day variation rather than a steady increase or decrease. 
+There are **5 recorded non-study days**: 24 and 29 October, 15 and 16 November, and 10 December 2026. The chart shows day-to-day variation. These are recorded observations; an absent observation would not automatically count as a non-study day.
 
 ![Daily study hours over time](charts/daily_study_hours.png)
 
 ## 4. How long do my study sessions usually last?
 
-The histogram groups the durations of **61 individual study sessions** into intervals. Taller bars represent intervals containing more sessions. Non-study days are excluded because they are not study sessions.
+The histogram groups the durations of **73 individual study sessions** into intervals. Taller bars represent intervals containing more sessions. Non-study days are excluded because they are not study sessions.
 
-The average session lasts **1.47 hours** (about 1 hour 28 minutes), and the median is **1.32 hours** (about 1 hour 19 minutes). **33 of the 61 sessions** last between **1 and 2 hours**, inclusive. The shortest session is **0.10 hours** (6 minutes), and the longest is **4.45 hours** (4 hours 27 minutes).
+The average session lasts **1h 35m**, and the median is **1h 27m**. **37 of the 73 sessions** last between **1 and 2 hours**, inclusive. The shortest session is **0h 06m**, and the longest is **5h 56m**.
 
-Only **three sessions exceed 3 hours**. These longer sessions produce a tail on the right of the distribution and raise the mean above the median. Overall, sessions of around one to two hours are more common than very long sessions.
+**5 sessions exceed 3 hours**. Longer sessions create a right-hand tail and raise the mean above the median. More than half of the sessions fall between one and two hours.
 
 ![Study session duration distribution](charts/study_duration_distribution.png)
 
 ## 5. Sleep duration and productivity
 
-Across **42 study days** with both measurements, the correlation between previous-night sleep and average daily productivity is **r = -0.104**. This indicates a very weak negative linear association: these observations show little evidence of a linear relationship between more sleep and higher productivity. Non-study days have no productivity rating and are excluded from this calculation.
+Across **51 study days** with both measurements, the correlation between previous-night sleep and average daily productivity is **r = -0.158**. This is a weak negative linear association: these observations provide little evidence that more sleep is associated with higher self-rated productivity. Non-study days have no productivity rating and are excluded; the study day with missing sleep is also excluded.
+
+Productivity is self-rated, the observations concern one person, and other factors are not controlled. Correlation does not establish causation.
 
 ![Sleep duration versus average daily productivity](charts/sleep_vs_productivity.png)
 
 ## 6. Sleep duration and daily study hours
 
-Across **46 recorded days**, including the four non-study days, the correlation between sleep and total daily study time is **r = 0.232**. This is a weak positive linear association. More sleep is associated with slightly more study time in these observations, but it does not reliably predict how much studying occurs.
+Across **56 recorded days with sleep measurements**, including the **5 non-study days**, the correlation between sleep and total daily study time is **r = 0.223**. This is a weak positive linear association. More sleep is associated with slightly more study time in these observations, but this does not establish that sleep causes longer studying. The date with missing sleep is excluded from this calculation.
 
 ![Sleep versus daily study hours](charts/sleep_vs_study_hours.png)
 
 ## 7. Study patterns by weekday
 
-Wednesday has the highest mean daily study time, **2.60 hours** across 6 recorded Wednesdays. Tuesday has the lowest, **0.90 hours** across 6 recorded Tuesdays. These averages include recorded non-study days, and each date has equal weight.
+Monday has the highest mean daily study time, **2h 36m** across **8 recorded Mondays**. Thursday has the lowest, **1h 07m** across **8 recorded Thursdays**. These averages include recorded non-study days, and each date has equal weight. The ranking reflects the current observation period and may change as more data is collected.
 
-| Weekday | Mean daily study hours | Recorded days |
+| Weekday | Mean daily study time | Recorded days |
 |---|---|---|
-| Monday | 2.43 | 7 |
-| Tuesday | 0.90 | 6 |
-| Wednesday | 2.60 | 6 |
-| Thursday | 1.26 | 6 |
-| Friday | 2.32 | 7 |
-| Saturday | 1.96 | 7 |
-| Sunday | 1.98 | 7 |
+| Monday | 2h 36m | 8 |
+| Tuesday | 1h 27m | 8 |
+| Wednesday | 2h 28m | 8 |
+| Thursday | 1h 07m | 8 |
+| Friday | 1h 58m | 9 |
+| Saturday | 2h 27m | 8 |
+| Sunday | 2h 11m | 8 |
 
 ![Average study hours by weekday](charts/weekly_study_patterns.png)
 
 ## 8. Average sleep duration
 
-Average sleep is **7.93 hours per night** (about 7 hours 56 minutes), based on **46 recorded nights**, each counted once. Recorded sleep ranges from **2.72 to 12.18 hours**. Counting every session as a separate night would give more weight to days with multiple sessions, so daily aggregation is used instead.
+Average sleep is **8h 02m per night**, based on **56 recorded nights**, each counted once. Median sleep is **7h 50m**, and recorded sleep ranges from **2h 43m to 12h 18m**. One date, **11 December 2026**, has no sleep measurement and is excluded.
+
+Counting every session as a separate night would give more weight to days with multiple sessions, so daily aggregation is used instead. The minimum and maximum describe recorded observations; they are not removed merely because they are unusual.
 
 ![Daily sleep distribution](charts/daily_sleep_distribution.png)
 
@@ -262,6 +266,7 @@ These two photos document study activities represented in the dataset.
 | `gui_pages/widgets.py` | Shared table and embedded-chart display helpers |
 | `gui_pages/storage.py` | Shared storage paths and SQLite connection |
 | `gui_pages/__init__.py` | Marks the page modules as a Python package |
+| `time_display.py` | Shared hours-and-minutes formatting for charts, cards and tables |
 | `main.py` | Existing project Python implementation: unique-day count |
 | `requirements.txt` | Project dependency list: Pandas and Matplotlib |
 | `charts/*.png` | Eight charts generated by `analysis.py` from the collected dataset |
