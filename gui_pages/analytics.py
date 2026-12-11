@@ -1,3 +1,4 @@
+from time_display import format_duration, format_time_axis
 # ANALYTICS: Pandas DataFrames, eight analyses, and charts.
 
 # Where are DataFrames created? -> load_analytics_data()
@@ -86,9 +87,9 @@ def generate_analysis(analysis_name):
         ax.invert_yaxis()
         ax.set_xlabel("Study Hours")
         summary = (
-            f"Total study hours: {result.sum():.2f}\n"
+            f"Total study hours: {format_duration(result.sum())}\n"
             f"Most studied subject: {result.idxmax()}\n"
-            f"Highest total: {result.max():.2f} hours"
+            f"Highest total: {format_duration(result.max())}"
         )
     # 2. Productivity by Location
     elif analysis_name == "Productivity by Location":
@@ -114,9 +115,9 @@ def generate_analysis(analysis_name):
         summary = (
             f"Recorded days: {len(result)}\n"
             f"Average daily study hours: "
-            f"{result['study_hours'].mean():.2f}\n"
+            f"{format_duration(result['study_hours'].mean())}\n"
             f"Maximum daily study hours: "
-            f"{result['study_hours'].max():.2f}"
+            f"{format_duration(result['study_hours'].max())}"
         )
     # 4. Study Duration Distribution
     elif analysis_name == "Study Duration Distribution":
@@ -125,10 +126,10 @@ def generate_analysis(analysis_name):
         ax.set_xlabel("Session Duration (Hours)")
         ax.set_ylabel("Frequency")
         summary = (
-            f"Average session duration: {result.mean():.2f} hours\n"
-            f"Median duration: {result.median():.2f} hours\n"
-            f"Shortest session: {result.min():.2f} hours\n"
-            f"Longest session: {result.max():.2f} hours"
+            f"Average session duration: {format_duration(result.mean())}\n"
+            f"Median duration: {format_duration(result.median())}\n"
+            f"Shortest session: {format_duration(result.min())}\n"
+            f"Longest session: {format_duration(result.max())}"
         )
     # 5. Sleep vs Productivity
     elif analysis_name == "Sleep vs Productivity":
@@ -173,22 +174,22 @@ def generate_analysis(analysis_name):
         ax.set_ylabel("Average Study Hours")
         summary = (
             f"Most studied weekday: {result.idxmax()}\n"
-            f"Highest daily average: {result.max():.2f} hours\n"
+            f"Highest daily average: {format_duration(result.max())}\n"
             "Calculated using recorded days."
         )
     # 8. Daily Sleep Distribution
     elif analysis_name == "Daily Sleep Distribution":
         result = daily_df["sleep_hours"].dropna()
         ax.hist(result, bins=10, color=chart_color, edgecolor="white")
-        ax.axvline(result.mean(), color="red", linestyle="--", label=f"Mean: {result.mean():.2f} h")
+        ax.axvline(result.mean(), color="red", linestyle="--", label=f"Mean: {format_duration(result.mean())}")
         ax.legend()
         ax.set_xlabel("Sleep Hours")
         ax.set_ylabel("Frequency")
         summary = (
-            f"Average daily sleep: {result.mean():.2f} hours\n"
-            f"Median sleep: {result.median():.2f} hours\n"
-            f"Minimum sleep: {result.min():.2f} hours\n"
-            f"Maximum sleep: {result.max():.2f} hours"
+            f"Average daily sleep: {format_duration(result.mean())}\n"
+            f"Median sleep: {format_duration(result.median())}\n"
+            f"Minimum sleep: {format_duration(result.min())}\n"
+            f"Maximum sleep: {format_duration(result.max())}"
         )
     # General chart styling
     ax.set_title(analysis_name, fontsize=14, fontweight="bold")
@@ -196,6 +197,11 @@ def generate_analysis(analysis_name):
     ax.set_axisbelow(True)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
+    # Apply duration labels only to axes that represent time, not dates or ratings.
+    if "Hours" in ax.get_xlabel():
+        format_time_axis(ax, "x")
+    if "Hours" in ax.get_ylabel():
+        format_time_axis(ax, "y")
     figure.tight_layout()
     return figure, summary
 
