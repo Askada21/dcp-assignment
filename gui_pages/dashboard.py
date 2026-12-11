@@ -1,3 +1,4 @@
+from time_display import format_duration, format_time_axis
 # DASHBOARD: SQL statistics, KPI cards, and subject-hours chart.
 
 # Where does a card's value come from? -> get_dashboard_statistics()
@@ -128,7 +129,7 @@ def create_dashboard_chart(parent):
     # Display the highest value at the top
     ax.invert_yaxis()
     # Display values next to the bars
-    ax.bar_label(bars, fmt="%.2f", padding=5, fontsize=9)
+    ax.bar_label(bars, labels=[format_duration(value) for value in hours], padding=5, fontsize=9)
     maximum_hours = max(hours)
     if maximum_hours > 0:
         axis_end = maximum_hours * 1.2
@@ -140,6 +141,7 @@ def create_dashboard_chart(parent):
     # Remove unnecessary borders
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
+    format_time_axis(ax, "x")
     figure.tight_layout()
     # Embed the chart inside Tkinter
     canvas = FigureCanvasTkAgg(figure, master=chart_frame)
@@ -167,7 +169,7 @@ def show_dashboard(page_content):
     # Configure three equally sized columns
     for column in range(3):
         cards_frame.grid_columnconfigure(column, weight=1)
-    create_kpi_card(cards_frame, "Total Study Hours", f"{total_hours:.2f} h", 0, 0)
+    create_kpi_card(cards_frame, "Total Study Hours", f"{format_duration(total_hours)}", 0, 0)
     create_kpi_card(cards_frame, "Study Sessions", study_sessions, 0, 1)
     create_kpi_card(
         cards_frame,
@@ -177,6 +179,6 @@ def show_dashboard(page_content):
     )
     create_kpi_card(cards_frame, "Total Records", total_records, 1, 0)
     create_kpi_card(cards_frame, "Study Days", study_days, 1, 1)
-    create_kpi_card(cards_frame, "Average Daily Sleep", f"{average_sleep:.2f} h", 1, 2)
+    create_kpi_card(cards_frame, "Average Daily Sleep", f"{format_duration(average_sleep)}", 1, 2)
     # Display the dashboard chart
     create_dashboard_chart(page_content)
