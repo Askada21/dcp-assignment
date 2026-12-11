@@ -46,7 +46,7 @@ A predefined query compares total study hours by subject and displays its result
 
 ## Analytics
 
-The Analytics page shows average productivity by study location and its statistical summary. Users can select from eight analyses.
+The Analytics page shows weekly study patterns with study durations displayed in hours and minutes, alongside a statistical summary. Users can select from eight analyses.
 
 ![Analytics chart and summary](images/gui/analytics.png)
 
