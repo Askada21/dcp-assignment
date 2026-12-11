@@ -326,3 +326,40 @@ This project brought together several practical skills:
   - **GUI integration:** Introduce an interactive Exam Score Predictor page where users can explore predicted grades based on their study habits.
 
   The long-term goal is to extend the project from descriptive analytics to predictive analytics, helping me better understand the relationship between my study habits and academic performance. All training data will be based on genuine personal observations and actual assessment results.
+
+# AI-Powered Personal Learning Assistant
+
+A major future improvement is to transform the Personal Study Tracker into an intelligent learning analytics platform by integrating Large Language Models (LLMs), AI agents and predictive machine learning models.
+
+- **Conversational AI Assistant:** Integrate an AI-powered chat panel into the existing dashboard, allowing users to ask questions about their study habits, productivity, sleep patterns and academic performance using natural language.
+
+<details>
+<summary><b>AI-Powered Dashboard - Future UI Concept</b></summary>
+
+The following mockup illustrates a potential future version of the Personal Study Tracker, featuring an integrated AI assistant alongside the existing analytics dashboard.
+
+![AI-Powered Dashboard Concept](images/future_improvements/ai_dashboard_concept.png)
+
+*Conceptual UI mockup illustrating planned functionality. This feature has not yet been implemented.*
+
+</details>
+
+- **AI Agent and Tool Calling:** Develop an AI agent capable of selecting and executing dedicated Python functions for statistical analysis, database queries, data filtering and dynamic chart generation.
+
+- **Dynamic Dashboard Interaction:** Allow the AI assistant to interact with the application by displaying relevant visualisations, applying filters and navigating between analytical views in response to user requests.
+
+- **Personalised Study Recommendations:** Analyse historical study patterns to provide data-driven recommendations regarding study duration, location, subject prioritisation and productivity.
+
+- **Intelligent Study Planner:** Generate personalised study schedules based on upcoming assessments, academic deadlines, available time and historical learning patterns.
+
+- **Machine Learning Integration:** Connect the AI assistant to predictive models so that users can request exam score predictions, explore contributing factors and receive explanations of model results and limitations.
+
+- **Automated Performance Reports:** Generate weekly and monthly reports summarising study activity, productivity trends, progress towards goals and significant changes in learning habits.
+
+- **Natural Language Data Entry:** Enable users to describe their study sessions in natural language, automatically extract structured information and validate it before saving confirmed observations to the database.
+
+- **Retrieval-Augmented Generation (RAG):** Extend the assistant with the ability to process lecture notes, past examination papers and other academic materials to support personalised revision and question answering.
+
+- **Privacy and Responsible AI:** Ensure that calculations are based on genuine recorded observations, restrict database access to authorised operations, protect API credentials and require user confirmation before modifying stored records.
+
+The long-term vision is to develop the Personal Study Tracker from a descriptive analytics application into a comprehensive AI-powered learning platform combining data analytics, predictive modelling, conversational intelligence and personalised academic support.
