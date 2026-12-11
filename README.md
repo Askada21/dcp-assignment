@@ -132,6 +132,9 @@ python3 analysis.py
 
 # How it works:
 
+Time values on charts, Dashboard cards and result tables are displayed as hours and minutes (for example, `1.40` decimal hours becomes `1h 24m`). CSV storage, form inputs and calculations continue to use decimal hours; displayed durations are rounded to the nearest minute.
+
+
 1. `database.py` reads and validates the CSV and inserts accepted rows into SQLite.
 2. `queries.py` retrieves SQL summaries.
 3. `analysis.py` loads SQLite data into Pandas and runs analysis and plotting functions.
