@@ -14,7 +14,7 @@ from .widgets import create_table, fill_table
 SQL_QUERIES = {
     "Total study hours by subject": """
         select subject as "Subject",
-               round(sum(study_hours), 2) as "Total Hours"
+               sum(study_hours) as "Total Hours"
         from study_tracker
         where study_status = 'Yes'
         group by subject
@@ -48,7 +48,7 @@ SQL_QUERIES = {
         order by study_hours desc
     """,
     "Average daily sleep": """
-        select round(avg(daily_sleep), 2) as "Average Sleep Hours"
+        select avg(daily_sleep) as "Average Sleep Hours"
         from (
             select date,
                    avg(sleep_hours) as daily_sleep
