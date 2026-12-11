@@ -1,3 +1,4 @@
+from time_display import format_duration, format_time_axis
 # Loads database records into Pandas, calculates statistics and generates the eight Matplotlib charts.
 #  It groups records by date for daily statistics.
 import sqlite3
@@ -87,6 +88,11 @@ def plot_study_hours_by_subject(subject_hours):
     plt.ylabel("Total Study Hours")
 
     plt.xticks(rotation=45, ha="right") #Rotates subject names to prevent overlapping
+    ax = plt.gca()
+    if "Hours" in ax.get_xlabel():
+        format_time_axis(ax, "x")
+    if "Hours" in ax.get_ylabel():
+        format_time_axis(ax, "y")
     plt.tight_layout() #Prevents labels from being cut off
 
     plt.savefig("charts/study_hours_by_subject.png", dpi=300)
@@ -125,6 +131,11 @@ def plot_productivity_by_location(location_productivity):
     plt.ylim(0, 5)
 
     plt.xticks(rotation=0)
+    ax = plt.gca()
+    if "Hours" in ax.get_xlabel():
+        format_time_axis(ax, "x")
+    if "Hours" in ax.get_ylabel():
+        format_time_axis(ax, "y")
     plt.tight_layout()
 
     # Save the chart
@@ -147,13 +158,13 @@ def daily_study_hours(data):
     # Calculate average daily study hours
     average_hours = daily_hours["study_hours"].mean()
 
-    print(f"\nAverage daily study hours: {average_hours:.2f}")
+    print(f"\nAverage daily study hours: {format_duration(average_hours)}")
 
     # Find the day with the highest study hours
     max_day = daily_hours.loc[daily_hours["study_hours"].idxmax()]
 
     print(f"Most active study day: {max_day['date']:%d-%m-%Y}")
-    print(f"Study hours on that day: {max_day['study_hours']:.2f}")
+    print(f"Study hours on that day: {format_duration(max_day['study_hours'])}")
 
     return daily_hours
 
@@ -177,6 +188,11 @@ def plot_daily_study_hours(daily_hours):
     plt.ylim(bottom=0)
     plt.grid(True, alpha=0.3)
 
+    ax = plt.gca()
+    if "Hours" in ax.get_xlabel():
+        format_time_axis(ax, "x")
+    if "Hours" in ax.get_ylabel():
+        format_time_axis(ax, "y")
     plt.tight_layout()
 
     plt.savefig("charts/daily_study_hours.png", dpi=300)
@@ -194,10 +210,10 @@ def study_duration_distribution(data):
     # Calculate descriptive statistics
     print(durations.describe().round(2))
 
-    print(f"\nAverage session duration: {durations.mean():.2f} hours")
-    print(f"Median session duration: {durations.median():.2f} hours")
-    print(f"Shortest session: {durations.min():.2f} hours")
-    print(f"Longest session: {durations.max():.2f} hours")
+    print(f"\nAverage session duration: {format_duration(durations.mean())}")
+    print(f"Median session duration: {format_duration(durations.median())}")
+    print(f"Shortest session: {format_duration(durations.min())}")
+    print(f"Longest session: {format_duration(durations.max())}")
 
     return durations
 
@@ -217,6 +233,11 @@ def plot_study_duration_distribution(durations):
     plt.ylabel("Number of Study Sessions")
 
     plt.grid(axis="y", alpha=0.3)
+    ax = plt.gca()
+    if "Hours" in ax.get_xlabel():
+        format_time_axis(ax, "x")
+    if "Hours" in ax.get_ylabel():
+        format_time_axis(ax, "y")
     plt.tight_layout()
 
     # Save the chart
@@ -261,6 +282,11 @@ def plot_sleep_vs_productivity(sleep_productivity):
 
     plt.ylim(0, 5.5)
     plt.grid(True, alpha=0.3)
+    ax = plt.gca()
+    if "Hours" in ax.get_xlabel():
+        format_time_axis(ax, "x")
+    if "Hours" in ax.get_ylabel():
+        format_time_axis(ax, "y")
     plt.tight_layout()
 
     # Save the chart
@@ -303,6 +329,11 @@ def plot_sleep_vs_study_hours(sleep_study):
 
     plt.ylim(bottom=0)
     plt.grid(True, alpha=0.3)
+    ax = plt.gca()
+    if "Hours" in ax.get_xlabel():
+        format_time_axis(ax, "x")
+    if "Hours" in ax.get_ylabel():
+        format_time_axis(ax, "y")
     plt.tight_layout()
 
     # Save the chart
@@ -353,6 +384,11 @@ def plot_weekly_study_patterns(weekly_hours):
     plt.ylim(bottom=0)
     plt.grid(axis="y", alpha=0.3)
 
+    ax = plt.gca()
+    if "Hours" in ax.get_xlabel():
+        format_time_axis(ax, "x")
+    if "Hours" in ax.get_ylabel():
+        format_time_axis(ax, "y")
     plt.tight_layout()
 
     # Save the chart
@@ -370,11 +406,11 @@ def daily_sleep_analysis(data):
     print(sleep_hours.describe().round(2))
 
     print(f"\nNumber of nights recorded: {len(sleep_hours)}")
-    print(f"Average sleep duration: {sleep_hours.mean():.2f} hours")
-    print(f"Median sleep duration: {sleep_hours.median():.2f} hours")
-    print(f"Minimum sleep duration: {sleep_hours.min():.2f} hours")
-    print(f"Maximum sleep duration: {sleep_hours.max():.2f} hours")
-    print(f"Standard deviation: {sleep_hours.std():.2f} hours")
+    print(f"Average sleep duration: {format_duration(sleep_hours.mean())}")
+    print(f"Median sleep duration: {format_duration(sleep_hours.median())}")
+    print(f"Minimum sleep duration: {format_duration(sleep_hours.min())}")
+    print(f"Maximum sleep duration: {format_duration(sleep_hours.max())}")
+    print(f"Standard deviation: {format_duration(sleep_hours.std())}")
 
     return sleep_hours
 
@@ -394,7 +430,7 @@ def plot_daily_sleep_analysis(sleep_hours):
         sleep_hours.mean(),
         color="red",
         linestyle="--",
-        label=f"Average: {sleep_hours.mean():.2f} hours"
+        label=f"Average: {format_duration(sleep_hours.mean())}"
     )
 
     plt.title("Distribution of Daily Sleep Hours")
@@ -403,6 +439,11 @@ def plot_daily_sleep_analysis(sleep_hours):
 
     plt.legend()
     plt.grid(axis="y", alpha=0.3)
+    ax = plt.gca()
+    if "Hours" in ax.get_xlabel():
+        format_time_axis(ax, "x")
+    if "Hours" in ax.get_ylabel():
+        format_time_axis(ax, "y")
     plt.tight_layout()
 
     # Save the chart
