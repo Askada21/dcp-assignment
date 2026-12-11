@@ -1,3 +1,4 @@
+from time_display import format_duration
 # Shared Tkinter display code: tables and embedded charts, no calculations.
 import tkinter as tk
 from tkinter import ttk
@@ -28,9 +29,11 @@ def fill_table(table, columns, records):
         table.column(column, width=160, anchor="center")
     for record in records:
         values = []
-        for value in record:
+        for index, value in enumerate(record):
             if value is None:
                 values.append("-")
+            elif "hours" in columns[index].lower():
+                values.append(format_duration(value))
             else:
                 values.append(value)
         table.insert("", "end", values=values)
