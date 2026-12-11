@@ -90,7 +90,7 @@ The CSV field `productivity(1-5)` maps to SQLite column `productivity`. All othe
 - Repeat the same previous-night sleep duration for every session on that date. Sleep statistics count each date once.
 - A `No` observation represents a whole non-study day, with zero hours and blank session fields. It does not mean an unfinished planned session.
 - The loader converts empty fields to SQL `NULL`, checks dates, types, numeric ranges and row-level study-status consistency, and prints a message for rejected rows.
-- The GUI also checks matching sleep and status for existing records on today's date, prevents duplicate non-study records and rejects total daily study hours above 24. The CSV loader does not perform those cross-row checks.
+- The GUI also checks matching sleep and status for existing records on today's date, prevents duplicate non-study records and rejects total daily study hours above 24. The CSV loader also checks daily status, supplied sleep values and the 24-hour study limit, and rejects identical rows and duplicate non-study records. Rows are checked in CSV order: the first accepted record is kept, and a later conflicting row is skipped with a message. The loader does not modify the CSV.
 - Subject and location must be present for study sessions. The loader does not enforce a fixed list of category names; keep names consistent when recording data.
 
 # Instructions for use

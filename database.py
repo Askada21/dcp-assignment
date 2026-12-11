@@ -1,5 +1,5 @@
 # Reads the CSV, checks dates, types, missing values and ranges, then inserts accepted records into SQLite. 
-# Running it rebuilds the table from the CSV
+# Running it rebuilds the table from accepted CSV rows. The CSV itself is not changed.
 import csv 
 import sqlite3
 from datetime import datetime
@@ -23,6 +23,9 @@ sleep_hours REAL)
 # prevent duplicate imports
 cursor.execute("DELETE from study_tracker")
 
+# Count every CSV record so the final message includes rejected rows.
+records_read = 0
+
 # open csv file
 with open('data/study_tracker.csv', 'r', encoding='utf-8-sig') as file:
     reader = csv.DictReader(file) #csv.DictReader() - reads our csv file and converts each line into a dictionary.
@@ -30,6 +33,8 @@ with open('data/study_tracker.csv', 'r', encoding='utf-8-sig') as file:
 
     # insert data into SQLite
     for row in reader:
+        records_read += 1
+        line_number = reader.line_num
 
         # Missing Values
         # convert empty values to None/NULL
@@ -43,7 +48,8 @@ with open('data/study_tracker.csv', 'r', encoding='utf-8-sig') as file:
             continue
 
         try:
-            datetime.strptime(row["date"], "%d-%m-%Y") #strptime() - converts a string into a datetime object according to a specified format.
+            parsed_date = datetime.strptime(row["date"], "%d-%m-%Y")
+            row["date"] = parsed_date.strftime("%d-%m-%Y")
 
         except ValueError:
             print("Invalid date:", row["date"])
@@ -113,6 +119,56 @@ with open('data/study_tracker.csv', 'r', encoding='utf-8-sig') as file:
                 print("Inconsistent study record:", row["date"])
                 continue
 
+        # Compare this row with records already accepted for the same date.
+        record = (
+            row["date"], row["study_hours"], row["subject"],
+            row["productivity(1-5)"], row["study_location"],
+            row["study_status"], row["sleep_hours"]
+        )
+        cursor.execute("""
+            select date, study_hours, subject, productivity,
+                   study_location, study_status, sleep_hours
+            from study_tracker
+            where date = ?
+        """, (row["date"],))
+        existing_records = cursor.fetchall()
+
+        # An identical row should not be imported twice.
+        if record in existing_records:
+            print(f"Skipped line {line_number}: duplicate record on {row['date']}.")
+            continue
+
+        daily_hours = row["study_hours"]
+        daily_error = ""
+        for existing in existing_records:
+            existing_hours = existing[1]
+            existing_status = existing[5]
+            existing_sleep = existing[6]
+
+            if existing_status != row["study_status"]:
+                daily_error = "this date already has a different study status"
+                break
+
+            if row["study_status"] == "No":
+                daily_error = "a non-study record already exists for this date"
+                break
+
+            # Missing sleep is allowed; compare only supplied measurements.
+            if existing_sleep is not None and row["sleep_hours"] is not None:
+                if abs(existing_sleep - row["sleep_hours"]) > 0.000001:
+                    daily_error = "sleep hours differ from another record on this date"
+                    break
+
+            daily_hours += existing_hours
+
+        if daily_error:
+            print(f"Skipped line {line_number} ({row['date']}): {daily_error}.")
+            continue
+
+        if daily_hours > 24:
+            print(f"Skipped line {line_number} ({row['date']}): daily study hours exceed 24.")
+            continue
+
         # Insert Valid Data into SQLite
         cursor.execute(""" 
             insert into study_tracker (
@@ -154,4 +210,9 @@ print("Total records: ", total_rows)
 
 connection.close()
 
-print("Data inserted successfully!")
+rejected_rows = records_read - total_rows
+print(f"Import complete: {total_rows} records imported; skipped rows: {rejected_rows}.")
+if rejected_rows > 0:
+    print("Some CSV rows were rejected. Review the messages above and correct the CSV.")
+else:
+    print("All CSV rows passed validation.")

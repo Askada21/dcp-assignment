@@ -18,7 +18,7 @@ The CSV field `productivity(1-5)` maps to SQLite column `productivity`. All othe
 
 The loader accepts valid historical dates. The GUI accepts today's date only. Sleep may be missing in imported CSV rows, but the GUI requires a finite number from 0 to 24. Productivity is required for study sessions and blank for non-study days. Subject and location are required for study sessions; the loader does not enforce a fixed category list.
 
-The GUI also checks consistent sleep and status across today's records, prevents duplicate non-study observations and limits total daily study hours to 24. The loader validates individual rows but does not check these cross-row rules. Recording to two decimal places is a collection convention, not a precision restriction enforced by the code.
+The GUI also checks consistent sleep and status across today's records, prevents duplicate non-study observations and limits total daily study hours to 24. The loader also checks daily status, supplied sleep values and the 24-hour study limit, and rejects identical rows and duplicate non-study records. Rows are checked in CSV order: earlier accepted rows are kept and later conflicting rows are skipped with a message. Missing sleep remains allowed. The loader does not modify the CSV. Recording to two decimal places is a collection convention, not a precision restriction enforced by the code.
 
 ## Variables
 
@@ -36,7 +36,7 @@ The GUI also checks consistent sleep and status across today's records, prevents
 - **Description:** Number of hours spent studying during a session.
 - **Example:** 2.5
 - **Unit:** Hours
-- **Allowed Values:** 0–24 hours per row; greater than 0 for `Yes`, exactly 0 for `No`. The GUI also rejects daily totals above 24; the CSV loader checks each row separately.
+- **Allowed Values:** 0–24 hours per row; greater than 0 for `Yes`, exactly 0 for `No`. The GUI also rejects daily totals above 24; the CSV loader checks both row-level and daily study-hour limits.
 - **Measurement Method:** Study duration is recorded in minutes and converted to decimal hours.
 
 **Examples:**
