@@ -76,4 +76,5 @@ date,study_hours,subject,productivity(1-5),study_location,study_status,sleep_hou
 08-12-2026,2.37,Data Centric Programming,4,Home,Yes,8.77
 09-12-2026,2.15,Human Centered Design,3,Library,Yes,9.82
 10-12-2026,0,,,,No,7.50
-11-12-2026,0.45,Data Centric Programming,1,Home,Yes,
+11-12-2026,0.45,Data Centric Programming,1,Home,Yes,9.82
+11-12-2026,1.35,Database,3,Home,Yes,9.82
